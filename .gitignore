@@ -2,3 +2,6 @@
 *.exr
 !tests/images/*.exr
 /dist
+/macos/.build
+/macos/dist
+/macos/.swiftpm

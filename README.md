@@ -12,6 +12,10 @@ doesn't change or mod the game, so it works with almost any game.
 
 Get **AnyHDR-v…-win64.exe** from that page (just the program), or the **.zip** (program + guides).
 
+**On a Mac?** There's an experimental Mac version (SDR Enhance for Mac games and
+browser games): get **AnyHDR-v…-macos.zip** from the same page and see the
+[Mac guide](docs/MACOS.md).
+
 > **This is a beta.** Please tell us how it looks on your setup. See [BETA.md](BETA.md).
 
 ## What it does
