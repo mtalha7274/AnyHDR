@@ -1,0 +1,9 @@
+[package]
+name = "anyhdr-color"
+description = "Pure-Rust colour maths and CPU reference of every AnyHDR shader transform"
+version.workspace = true
+edition.workspace = true
+publish = false
+rust-version.workspace = true
+
+[dependencies]

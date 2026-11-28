@@ -1,0 +1,12 @@
+# Build the portable beta zip: AnyHDR-vX.Y.Z-win64.zip
+$ErrorActionPreference = "Stop"
+$meta = cargo metadata --no-deps --format-version 1 | ConvertFrom-Json
+$version = ($meta.packages | Where-Object { $_.name -eq "anyhdr" }).version
+$name = "AnyHDR-v$version-win64"
+$stage = "dist/$name"
+New-Item -ItemType Directory -Force -Path $stage | Out-Null
+Copy-Item target/release/anyhdr.exe "$stage/AnyHDR.exe"
+Copy-Item README.md, BETA.md, THIRD_PARTY_NOTICES.md $stage
+Copy-Item docs/FEEDBACK_TEMPLATE.md $stage
+Compress-Archive -Path "$stage/*" -DestinationPath "dist/$name.zip" -Force
+Write-Host "Created dist/$name.zip"

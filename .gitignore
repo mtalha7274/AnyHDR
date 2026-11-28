@@ -1,0 +1,4 @@
+/target
+*.exr
+!tests/images/*.exr
+/dist
