@@ -122,8 +122,9 @@ final class SettingsWindow: NSWindow {
                     self?.controller.settings = MacSettings()
                     self?.refresh()
                 },
+                button("Screenshot (original + AnyHDR)") { [weak self] in self?.screenshot() },
             ]),
-            NSTextField(labelWithString: "Shortcuts: ⌃⌥H on/off (or start on the front window) · ⌃⌥S split · ⌃⌥D brightness map"),
+            NSTextField(labelWithString: "Shortcuts: ⌃⌥H on/off (or start on the front window) · ⌃⌥S split · ⌃⌥D brightness map · ⌃⌥P screenshot"),
             statsLabel,
         ]
         let stack = NSStackView(views: views)
@@ -150,6 +151,18 @@ final class SettingsWindow: NSWindow {
             String(format: "GPU %.3f ms · capture→present %.1f ms · %.0f fps · dropped %d · presented %d%@",
                    st.gpuMs, st.latencyMs, st.fps, st.dropped, st.presented,
                    controller.enabled ? "" : " · disabled")
+    }
+
+    func screenshot() {
+        controller.screenshot { [weak self] result in
+            switch result {
+            case .success(let (orig, conv)):
+                self?.setStatus("Saved \(orig.lastPathComponent) and \(conv.lastPathComponent) in Pictures/AnyHDR.")
+                NSWorkspace.shared.activateFileViewerSelecting([conv])
+            case .failure(let e):
+                self?.setStatus("Screenshot failed: \(e.localizedDescription)")
+            }
+        }
     }
 
     func refreshWindows() {

@@ -4,6 +4,7 @@ import CoreVideo
 import CoreMedia
 import ScreenCaptureKit
 import AnyHDRCore
+import ImageIO
 
 /// Orchestrates one conversion: capture → Metal → overlay, plus window tracking.
 /// Rendering runs on the capture queue; window management on the main thread.
@@ -183,6 +184,83 @@ final class Controller {
         let mine = ProcessInfo.processInfo.processIdentifier
         let focused = front == w.owningApplication?.processID || front == mine
         setVisible(enabled && onscreen && focused && cg.width > 1)
+    }
+
+    // MARK: screenshots
+
+    enum ShotError: LocalizedError {
+        case noFrame, gpu, write
+        var errorDescription: String? {
+            switch self {
+            case .noFrame: return "No frame captured yet."
+            case .gpu: return "GPU readback failed."
+            case .write: return "Could not write the PNG files."
+            }
+        }
+    }
+
+    /// Save the current frame twice: untouched original and AnyHDR's output
+    /// (exactly what the overlay shows, without the stats readout). The overlay
+    /// itself is hidden from macOS screenshots by design (sharingType = .none).
+    func screenshot(completion: @escaping (Result<(URL, URL), Error>) -> Void) {
+        guard let q = capture?.queue else {
+            completion(.failure(ShotError.noFrame))
+            return
+        }
+        q.async { [weak self] in
+            guard let self, let src = self.current else {
+                DispatchQueue.main.async { completion(.failure(ShotError.noFrame)) }
+                return
+            }
+            let result = Result { try self.renderShots(src) }
+            DispatchQueue.main.async { completion(result) }
+        }
+    }
+
+    private func renderShots(_ src: Source) throws -> (URL, URL) {
+        let w = src.texture.width, h = src.texture.height
+        var converted = locked { _settings }.params(width: w, height: h)
+        converted.set(Flags.text, false)
+        var original = converted
+        original.toneMode = Mode.tonePassthrough
+        original.splitPos = -1
+        original.set(Flags.heatmap, false)
+        let dir = FileManager.default.homeDirectoryForCurrentUser
+            .appendingPathComponent("Pictures").appendingPathComponent("AnyHDR")
+        try FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
+        let f = DateFormatter()
+        f.dateFormat = "yyyyMMdd-HHmmss"
+        let stem = "AnyHDR-\(f.string(from: Date()))"
+        let urls = (dir.appendingPathComponent("\(stem)-original.png"), dir.appendingPathComponent("\(stem)-anyhdr.png"))
+        try savePNG(src.texture, original, urls.0)
+        try savePNG(src.texture, converted, urls.1)
+        return urls
+    }
+
+    private func savePNG(_ src: MTLTexture, _ p: Params, _ url: URL) throws {
+        let w = src.width, h = src.height
+        let d = MTLTextureDescriptor.texture2DDescriptor(pixelFormat: .bgra8Unorm, width: w, height: h, mipmapped: false)
+        d.usage = [.renderTarget, .shaderRead]
+        d.storageMode = .shared
+        guard let dst = device.makeTexture(descriptor: d), let cb = commandQueue.makeCommandBuffer() else { throw ShotError.gpu }
+        try renderer.encode(cb, src: src, dst: dst, params: p)
+        cb.commit()
+        cb.waitUntilCompleted()
+        if cb.error != nil { throw ShotError.gpu }
+        var bytes = [UInt8](repeating: 0, count: w * h * 4)
+        bytes.withUnsafeMutableBytes {
+            dst.getBytes($0.baseAddress!, bytesPerRow: w * 4, from: MTLRegionMake2D(0, 0, w, h), mipmapLevel: 0)
+        }
+        let info = CGBitmapInfo.byteOrder32Little.rawValue | CGImageAlphaInfo.noneSkipFirst.rawValue
+        guard let provider = CGDataProvider(data: Data(bytes) as CFData),
+              let cs = CGColorSpace(name: CGColorSpace.sRGB),
+              let img = CGImage(width: w, height: h, bitsPerComponent: 8, bitsPerPixel: 32, bytesPerRow: w * 4,
+                                space: cs, bitmapInfo: CGBitmapInfo(rawValue: info), provider: provider,
+                                decode: nil, shouldInterpolate: false, intent: .defaultIntent),
+              let dest = CGImageDestinationCreateWithURL(url as CFURL, "public.png" as CFString, 1, nil)
+        else { throw ShotError.write }
+        CGImageDestinationAddImage(dest, img, nil)
+        if !CGImageDestinationFinalize(dest) { throw ShotError.write }
     }
 
     // MARK: rendering (capture queue)

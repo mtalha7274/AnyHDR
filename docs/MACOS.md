@@ -39,6 +39,11 @@ Requirements: macOS 13 Ventura or newer, Apple Silicon or Intel.
 | **⌃⌥H** | On / off (or start on the window in front) |
 | **⌃⌥S** | Before/after split |
 | **⌃⌥D** | Brightness map (how bright each part would be in HDR) |
+| **⌃⌥P** | Screenshot: saves the original and the AnyHDR version to *Pictures/AnyHDR* |
+
+**Screenshots:** macOS screenshots (⌘⇧3 / ⌘⇧4) show the *original* game: the
+AnyHDR overlay is deliberately hidden from screen capture (otherwise it would
+capture itself). Use **⌃⌥P** to save what AnyHDR shows.
 
 Settings are saved automatically.
 
@@ -67,7 +72,7 @@ version, game, what you saw).
   so macOS should not treat the game as covered; if a browser game stutters
   only with AnyHDR on, tell us. (Chrome workaround: start Chrome with
   `--disable-backgrounding-occluded-windows`.)
-- No screenshots or per-game profiles on Mac yet.
+- No per-game profiles on Mac yet (one set of settings for everything).
 - The app is ad-hoc signed; after updating, macOS may ask for the screen
   recording permission again.
 

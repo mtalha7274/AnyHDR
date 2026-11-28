@@ -58,6 +58,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             s.split.toggle()
             controller.settings = s
             win.refresh()
+        case HotKeys.screenshot:
+            win.screenshot()
         case HotKeys.heatmap:
             var s = controller.settings
             s.heatmap.toggle()
