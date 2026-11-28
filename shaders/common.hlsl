@@ -116,10 +116,10 @@ float3 pre_tone(float3 c, uint x, uint y)
     float d = 0.0;
     if (has_flag(FLAG_DITHER) && tone_mode == TONE_HDR)
         d = tpdf(x, y, frame_seed ^ SEED_INPUT) / 255.0;
-    float3 l;
+    float3 l = float3(0.0, 0.0, 0.0);
     [unroll] for (int k = 0; k < 3; k++)
     {
-        float v;
+        float v = 0.0;
         if (input_mode == INPUT_SCRGB)
         {
             float n = max(c[k] / sdr_white_scale, 0.0);
@@ -199,10 +199,9 @@ float3 hdr_tone(float3 l)
 {
     float s = max3(l);
     float h = saturate(strength);
-    float fs;
+    float fs = s;
     if (has_flag(FLAG_BROADCAST))
     {
-        if (s <= 0.0) return l;
         float lin = s * paper_white;
         float bt = bt2446a_inverse_nits(min(s, 1.0), max(peak, paper_white));
         fs = lerp(lin, bt, h) / paper_white;

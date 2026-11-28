@@ -112,4 +112,17 @@ impl GpuTimer {
         s.pending = true;
         r
     }
+
+    /// Block (spinning, with flushes) until the oldest pending measurement is
+    /// available; returns it in ms. For benchmarks only.
+    pub fn wait_last(&mut self, gpu: &Gpu) -> f64 {
+        self.last_ms = 0.0;
+        unsafe { gpu.context.Flush() };
+        let t = std::time::Instant::now();
+        while self.slots.iter().any(|s| s.pending) && t.elapsed().as_secs() < 10 {
+            self.poll(gpu);
+            std::thread::yield_now();
+        }
+        self.last_ms
+    }
 }

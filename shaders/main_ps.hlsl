@@ -68,7 +68,7 @@ float3 encode(float3 o, uint x, uint y, bool dither_ok)
     if (output_mode == OUTPUT_UNORM_G22)
     {
         float d = (dither_ok && has_flag(FLAG_DITHER)) ? tpdf(x, y, frame_seed ^ SEED_OUTPUT) / 255.0 : 0.0;
-        float3 r;
+        float3 r = float3(0.0, 0.0, 0.0);
         [unroll] for (int k = 0; k < 3; k++)
         {
             float e = linear_to_g221(saturate(o[k]));
@@ -84,7 +84,7 @@ float3 raw_passthrough(float3 c, uint x, uint y)
     if ((input_mode == INPUT_SCRGB && output_mode == OUTPUT_SCRGB) ||
         (input_mode == INPUT_UNORM && output_mode == OUTPUT_UNORM_G22))
         return c;
-    float3 o;
+    float3 o = float3(0.0, 0.0, 0.0);
     if (input_mode == INPUT_SCRGB) o = c * (SCRGB_WHITE_NITS / paper_white);
     else o = float3(g22_to_linear1(c.r), g22_to_linear1(c.g), g22_to_linear1(c.b));
     return encode(o, x, y, false);
@@ -128,7 +128,7 @@ float4 ps_main(float4 pos : SV_Position) : SV_Target
         return float4(encode(heat_colour(nits), x, y, false), 1.0);
     }
 
-    float3 o;
+    float3 o = float3(0.0, 0.0, 0.0);
     if (tone_mode == TONE_HDR) o = hdr_tone(l);
     else o = enhance(l, sample_blur(x, y), sdr_strength);
     return float4(encode(o, x, y, true), 1.0);

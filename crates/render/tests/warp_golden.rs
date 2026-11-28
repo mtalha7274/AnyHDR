@@ -192,7 +192,8 @@ fn sdr_base(w: u32, h: u32) -> GpuParams {
 #[test]
 fn warp_golden_all_passes() {
     let gpu = Gpu::new_warp().expect("WARP device");
-    let mut stage = ShaderStage::new(&gpu).expect("shaders compile (SM 5.0)");
+    let mut stage = ShaderStage::new(&gpu)
+        .unwrap_or_else(|e| panic!("shader compile failed:\n{}", e.message()));
     let (w, h) = (256u32, 128u32);
     let srgb = scene_srgb8(w, h);
     let hb = hdr_base(w, h);
