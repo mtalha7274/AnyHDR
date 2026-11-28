@@ -6,7 +6,7 @@ your eyes are the HDR quality test.
 
 ## Install
 
-1. Download `AnyHDR-vX.Y.Z-win64.zip` from the release page and unzip it anywhere
+1. Download `AnyHDR-vX.Y.Z-win64.exe` (just the program) or `AnyHDR-vX.Y.Z-win64.zip` (program + guides) from the release page
    (no installer, nothing is written outside `%APPDATA%\AnyHDR`).
 2. Windows 10 version 2004 or newer (Windows 11 recommended — the yellow capture
    border can only be hidden there).

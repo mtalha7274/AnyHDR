@@ -27,7 +27,7 @@ AnyHDR picks the right mode automatically.
 
 ## How to use it
 
-1. Download the zip, unpack it anywhere and run **AnyHDR.exe**.
+1. Download **AnyHDR.exe** (or the zip, which adds this guide) from the Releases page and run it.
    If Windows warns you, click *More info → Run anyway*. The app isn't signed yet.
 2. Start your game in **Borderless** mode.
 3. While in the game, press **Ctrl + Alt + H**. That's it.

@@ -11,6 +11,9 @@ env:
   CARGO_TERM_COLOR: always
   RUSTFLAGS: -D warnings
 
+permissions:
+  contents: write
+
 jobs:
   linux:
     name: Linux (fmt, clippy, colour tests, cargo-deny)
@@ -53,7 +56,9 @@ jobs:
       - uses: actions/upload-artifact@v4
         with:
           name: AnyHDR-win64
-          path: dist/*.zip
+          path: |
+            dist/*.zip
+            dist/*.exe
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -63,6 +68,7 @@ jobs:
       - name: Publish release (tags only)
         if: startsWith(github.ref, 'refs/tags/v')
         shell: pwsh
+        # needs permission to create the release
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh release create "${{ github.ref_name }}" dist/*.zip --prerelease --title "AnyHDR ${{ github.ref_name }} (beta)" --notes-file BETA.md
+        run: gh release create "${{ github.ref_name }}" (Get-ChildItem dist/*.zip, dist/*.exe).FullName --prerelease --title "AnyHDR ${{ github.ref_name }} (beta)" --notes-file BETA.md
