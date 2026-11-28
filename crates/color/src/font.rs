@@ -127,3 +127,20 @@ mod tests {
         assert_eq!(sample(&p, c, r, 1000, 1000), None);
     }
 }
+
+#[cfg(test)]
+mod hlsl_sync {
+    /// The HLSL glyph table must equal the Rust one.
+    #[test]
+    fn hlsl_glyphs_match() {
+        let src = include_str!("../../../shaders/main_ps.hlsl");
+        let start = src.find("GLYPHS[39] = {").expect("table");
+        let end = start + src[start..].find("};").unwrap();
+        let vals: Vec<u32> = src[start..end]
+            .split("0x")
+            .skip(1)
+            .map(|s| u32::from_str_radix(&s[..4], 16).unwrap())
+            .collect();
+        assert_eq!(vals, super::GLYPHS.to_vec());
+    }
+}

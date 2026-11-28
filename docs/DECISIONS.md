@@ -78,3 +78,74 @@ Each entry: the ambiguity, what was chosen, why. "OPEN" entries need the owner.
 * **D-015 — Single-threaded rendering.** All D3D11 work is on the UI thread;
   the WGC callback only signals an event. Simplest correct threading model for
   the immediate context; the conversion is < 1 ms so the UI stays responsive.
+* **D-016 — Overlay presentation: HWND flip-model swapchain on a layered
+  window** (`WS_EX_LAYERED` + `SetLayeredWindowAttributes(alpha 255)` +
+  `WS_EX_TRANSPARENT`), `DXGI_SWAP_EFFECT_FLIP_DISCARD`, 2 buffers, frame-latency
+  waitable (max latency 1). This is the configuration Magpie ships (architecture
+  reference only), so topmost + click-through + flip presentation is known to
+  work on Windows 10/11. DirectComposition was not needed for an opaque overlay
+  and is kept as the fallback if testing shows problems. *Unverified on real
+  hardware* — see TESTING.md §2–3. Result of "does the game keep rendering
+  under the overlay": **pending the owner's test (TESTING.md §3).**
+* **D-017 — Overlay hides when the game is not focused** (config
+  `hide_when_unfocused`, default true), so a topmost overlay never covers other
+  apps after Alt-Tab. The settings window counts as "focused" so you can tune
+  sliders live; it is itself topmost so it stays above the overlay.
+* **D-018 — Hotkeys are rebindable through `config.json`** (string syntax
+  `Ctrl+Alt+H`), not through a key-capture UI. Keeps the v1 UI small; errors
+  (bad syntax, key taken by another app) are shown in the status area.
+* **D-019 — Screenshots are WYSIWYG** (include A/B split / heatmap when on),
+  rendered offscreen at FP16 without dither or stats text. HDR mode: EXR in
+  scRGB (1.0 = 80 nits), PNG tone-mapped with paper white → SDR white and a C¹
+  exponential shoulder. SDR mode: EXR display-linear, PNG gamma-2.2 encoded.
+  Encoding runs on a worker thread; only the readback (not hot path) blocks.
+* **D-020 — Local Windows build loop.** `cargo xwin` needs the MSVC CRT/SDK from
+  `aka.ms`, which this development sandbox's network policy blocks. The Linux
+  loop is therefore `cargo clippy --target x86_64-pc-windows-msvc` (full type
+  check, no link) + `scripts/check-shaders.sh`; linking, shader compilation with
+  FXC and the WARP tests run in GitHub Actions on every push.
+* **D-021 — `IsBorderRequired = false` is set without calling
+  `GraphicsCaptureAccess.RequestAccessAsync`.** Unpackaged desktop apps are
+  allowed borderless capture on Windows 11; if the call fails we log and keep
+  the border (best effort, as the brief says).
+* **D-022 — The capture frame is copied** (`CopySubresourceRegion`, cropped to
+  the client area) into a persistent texture instead of sampling the WGC
+  surface directly. Needed to crop title bars/borders, to re-render instantly
+  on slider changes without a new frame, and for screenshots. The copy is not
+  counted in the "conversion pass" GPU time.
+* **D-023 — Device on the game's adapter.** The D3D11 device is created on the
+  adapter that drives the game's monitor (fallback: default adapter), so
+  capture, conversion and presentation stay on one GPU.
+* **D-024 — `--bench` mode** measures the conversion passes (100 iterations,
+  timestamp queries) on every hardware adapter at 1080p/1440p for each mode, so
+  the performance targets can be checked without a game.
+
+## Review pass (gaps, edge cases, security)
+
+Fixed:
+* **R-1 Capture event lifetime race.** A WGC callback running on its worker
+  thread during teardown could `SetEvent` a closed (possibly recycled) handle.
+  The event is now `Arc`-owned by the callbacks and closed with the last one.
+* **R-2 Copy box larger than the surface while a window grows.** `ContentSize`
+  reports the new size before the pool is recreated; the crop box is now
+  clamped to the actual surface size (the copy was being silently dropped).
+* **R-3 DLL planting.** The portable exe is often run from Downloads. Static
+  imports now resolve from System32 only (`/DEPENDENTLOADFLAG:0x800`) and runtime
+  loads use `SetDefaultDllDirectories(LOAD_LIBRARY_SEARCH_DEFAULT_DIRS)`.
+* **R-4 Second instance.** Two instances fought over hotkeys/overlays; a
+  session-local named mutex now allows one.
+* **R-5 Forbidden targets.** The toggle hotkey on the desktop, taskbar or an
+  AnyHDR window no longer starts a capture of it.
+
+Checked, no change needed:
+* Profile/config files: names sanitised (no path traversal), JSON values
+  range-checked (NaN/inf/out of range → defaults), atomic write via temp+rename.
+* No network code, no telemetry, nothing injected or read from the game process
+  (only `PROCESS_QUERY_LIMITED_INFORMATION` for its exe name).
+* Shader inputs are only our own constants; `black_level` is clamped so the
+  shader's `1/(1−b)` cannot divide by zero; `paper_white > peak` handled.
+* Re-entrant window messages: re-posted when the app is busy, except timers.
+
+Documented as limitations (TECHNICAL.md): native-HDR games (would be
+double-converted), DRM content captures black, elevated (admin) games,
+windows straddling monitors, 4K EXR size, window titles in the local log.
