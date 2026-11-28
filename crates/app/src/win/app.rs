@@ -52,6 +52,24 @@ fn with_app<R>(f: impl FnOnce(&mut App) -> R) -> Option<R> {
 }
 
 pub fn run() {
+    // Runtime loads (WinRT activation, drivers' helpers via LoadLibrary) also
+    // search System32 + the app's own directory only, not the CWD or PATH.
+    unsafe {
+        use windows::Win32::System::LibraryLoader::*;
+        let _ = SetDefaultDllDirectories(LOAD_LIBRARY_SEARCH_DEFAULT_DIRS);
+    }
+    // One instance only: two would fight over hotkeys and overlays.
+    let _instance = match single_instance() {
+        Some(h) => h,
+        None => {
+            message_box(
+                HWND::default(),
+                "AnyHDR is already running (see the notification area).",
+                false,
+            );
+            return;
+        }
+    };
     let store = Store::new(anyhdr::profiles::default_dir());
     let log = logging::init(&store.dir);
     tracing::info!(
@@ -139,6 +157,44 @@ pub fn run() {
         }
     });
     tracing::info!("AnyHDR exiting");
+}
+
+/// Named mutex in the session namespace; None if another instance owns it.
+fn single_instance() -> Option<windows::Win32::Foundation::HANDLE> {
+    use windows::Win32::System::Threading::CreateMutexW;
+    unsafe {
+        let h = CreateMutexW(None, true, w!("Local\\AnyHDR-single-instance")).ok()?;
+        if GetLastError() == ERROR_ALREADY_EXISTS {
+            let _ = CloseHandle(h);
+            return None;
+        }
+        Some(h)
+    }
+}
+
+/// Windows we refuse to convert: our own, the desktop/shell, the taskbar.
+fn is_forbidden_target(hwnd: HWND, own: HWND) -> Option<&'static str> {
+    unsafe {
+        if hwnd.is_invalid() || !IsWindow(Some(hwnd)).as_bool() {
+            return Some("no window");
+        }
+        if hwnd == own || winlist::pid_of(hwnd) == std::process::id() {
+            return Some("AnyHDR itself");
+        }
+        if hwnd == GetShellWindow() || hwnd == GetDesktopWindow() {
+            return Some("the desktop");
+        }
+        let mut class = [0u16; 64];
+        let n = GetClassNameW(hwnd, &mut class) as usize;
+        let class = String::from_utf16_lossy(&class[..n]);
+        if matches!(
+            class.as_str(),
+            "Shell_TrayWnd" | "Shell_SecondaryTrayWnd" | "Progman" | "WorkerW"
+        ) {
+            return Some("the taskbar or desktop");
+        }
+        None
+    }
 }
 
 fn message_loop() {
@@ -238,8 +294,8 @@ impl App {
 
     fn start(&mut self, game: HWND) {
         let game = winlist::root(game);
-        if game == self.ui.hwnd || game.is_invalid() {
-            self.message("Pick a game window, not AnyHDR itself.");
+        if let Some(why) = is_forbidden_target(game, self.ui.hwnd) {
+            self.message(format!("Can't convert {why}: focus or pick a game window."));
             return;
         }
         self.session = None;

@@ -29,6 +29,28 @@ use windows::Win32::UI::WindowsAndMessaging::GetClientRect;
 
 const BUFFERS: i32 = 2;
 
+/// Event handle owned by an `Arc`: WGC callbacks may still be running on a
+/// worker thread while the session is torn down, so the handle is closed only
+/// when the last callback clone is dropped (never a SetEvent on a closed or
+/// recycled handle).
+struct OwnedEvent(HANDLE);
+unsafe impl Send for OwnedEvent {}
+unsafe impl Sync for OwnedEvent {}
+impl OwnedEvent {
+    fn set(&self) {
+        unsafe {
+            let _ = SetEvent(self.0);
+        }
+    }
+}
+impl Drop for OwnedEvent {
+    fn drop(&mut self) {
+        unsafe {
+            let _ = CloseHandle(self.0);
+        }
+    }
+}
+
 pub fn is_supported() -> bool {
     GraphicsCaptureSession::IsSupported().unwrap_or(false)
 }
@@ -63,7 +85,7 @@ pub struct Capture {
     device: IDirect3DDevice,
     format: DirectXPixelFormat,
     size: SizeInt32,
-    event: HANDLE,
+    event: Arc<OwnedEvent>,
     closed: Arc<AtomicBool>,
     frame_token: i64,
     closed_token: i64,
@@ -94,21 +116,20 @@ impl Capture {
         };
         let size = item.Size()?;
         let pool = Direct3D11CaptureFramePool::CreateFreeThreaded(&device, format, BUFFERS, size)?;
-        let event = unsafe { CreateEventW(None, true, false, None)? };
-        let ev = event.0 as usize;
+        let event = Arc::new(OwnedEvent(unsafe {
+            CreateEventW(None, true, false, None)?
+        }));
+        let ev = event.clone();
         let frame_token = pool.FrameArrived(&TypedEventHandler::new(move |_, _| {
-            unsafe {
-                let _ = SetEvent(HANDLE(ev as *mut _));
-            }
+            ev.set();
             Ok(())
         }))?;
+        let ev = event.clone();
         let closed = Arc::new(AtomicBool::new(false));
         let c2 = closed.clone();
         let closed_token = item.Closed(&TypedEventHandler::new(move |_, _| {
             c2.store(true, Ordering::SeqCst);
-            unsafe {
-                let _ = SetEvent(HANDLE(ev as *mut _));
-            }
+            ev.set();
             Ok(())
         }))?;
         let session = pool.CreateCaptureSession(&item)?;
@@ -153,7 +174,7 @@ impl Capture {
 
     /// Manual-reset event set on every new frame and on close.
     pub fn event(&self) -> HANDLE {
-        self.event
+        self.event.0
     }
 
     pub fn is_closed(&self) -> bool {
@@ -168,7 +189,7 @@ impl Capture {
     /// the window size changed.
     pub fn latest_frame(&mut self) -> Result<Option<Frame>> {
         unsafe {
-            let _ = windows::Win32::System::Threading::ResetEvent(self.event);
+            let _ = windows::Win32::System::Threading::ResetEvent(self.event.0);
         }
         let mut newest: Option<Direct3D11CaptureFrame> = None;
         let mut dropped = 0u32;
@@ -194,10 +215,18 @@ impl Capture {
         let access: IDirect3DDxgiInterfaceAccess = frame.Surface()?.cast()?;
         let texture: ID3D11Texture2D = unsafe { access.GetInterface()? };
         let ts = frame.SystemRelativeTime()?.Duration;
+        // While a window grows, ContentSize already reports the new size but the
+        // surface is still the old pool size: never let a copy box exceed it.
+        let mut desc = windows::Win32::Graphics::Direct3D11::D3D11_TEXTURE2D_DESC::default();
+        unsafe { texture.GetDesc(&mut desc) };
+        let content_size = (
+            (cs.Width.max(0) as u32).min(desc.Width),
+            (cs.Height.max(0) as u32).min(desc.Height),
+        );
         Ok(Some(Frame {
             frame,
             texture,
-            content_size: (cs.Width.max(0) as u32, cs.Height.max(0) as u32),
+            content_size,
             timestamp_100ns: ts,
             dropped,
         }))
@@ -224,9 +253,7 @@ impl Drop for Capture {
         let _ = self.item.RemoveClosed(self.closed_token);
         let _ = self.session.Close();
         let _ = self.pool.Close();
-        unsafe {
-            let _ = CloseHandle(self.event);
-        }
+        // The event closes when the last handler clone drops (see OwnedEvent).
     }
 }
 

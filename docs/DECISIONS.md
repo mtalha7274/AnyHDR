@@ -119,3 +119,33 @@ Each entry: the ambiguity, what was chosen, why. "OPEN" entries need the owner.
 * **D-024 — `--bench` mode** measures the conversion passes (100 iterations,
   timestamp queries) on every hardware adapter at 1080p/1440p for each mode, so
   the performance targets can be checked without a game.
+
+## Review pass (gaps, edge cases, security)
+
+Fixed:
+* **R-1 Capture event lifetime race.** A WGC callback running on its worker
+  thread during teardown could `SetEvent` a closed (possibly recycled) handle.
+  The event is now `Arc`-owned by the callbacks and closed with the last one.
+* **R-2 Copy box larger than the surface while a window grows.** `ContentSize`
+  reports the new size before the pool is recreated; the crop box is now
+  clamped to the actual surface size (the copy was being silently dropped).
+* **R-3 DLL planting.** The portable exe is often run from Downloads. Static
+  imports now resolve from System32 only (`/DEPENDENTLOADFLAG:0x800`) and runtime
+  loads use `SetDefaultDllDirectories(LOAD_LIBRARY_SEARCH_DEFAULT_DIRS)`.
+* **R-4 Second instance.** Two instances fought over hotkeys/overlays; a
+  session-local named mutex now allows one.
+* **R-5 Forbidden targets.** The toggle hotkey on the desktop, taskbar or an
+  AnyHDR window no longer starts a capture of it.
+
+Checked, no change needed:
+* Profile/config files: names sanitised (no path traversal), JSON values
+  range-checked (NaN/inf/out of range → defaults), atomic write via temp+rename.
+* No network code, no telemetry, nothing injected or read from the game process
+  (only `PROCESS_QUERY_LIMITED_INFORMATION` for its exe name).
+* Shader inputs are only our own constants; `black_level` is clamped so the
+  shader's `1/(1−b)` cannot divide by zero; `paper_white > peak` handled.
+* Re-entrant window messages: re-posted when the app is busy, except timers.
+
+Documented as limitations (TECHNICAL.md): native-HDR games (would be
+double-converted), DRM content captures black, elevated (admin) games,
+windows straddling monitors, 4K EXR size, window titles in the local log.

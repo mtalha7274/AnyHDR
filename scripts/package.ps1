@@ -7,6 +7,9 @@ $stage = "dist/$name"
 New-Item -ItemType Directory -Force -Path $stage | Out-Null
 Copy-Item target/release/anyhdr.exe "$stage/AnyHDR.exe"
 Copy-Item README.md, BETA.md, THIRD_PARTY_NOTICES.md $stage
-Copy-Item docs/FEEDBACK_TEMPLATE.md $stage
+New-Item -ItemType Directory -Force -Path "$stage/docs" | Out-Null
+Copy-Item docs/FEEDBACK_TEMPLATE.md, docs/TECHNICAL.md "$stage/docs"
+New-Item -ItemType Directory -Force -Path "$stage/docs/images" | Out-Null
+Copy-Item docs/images/*.png "$stage/docs/images"
 Compress-Archive -Path "$stage/*" -DestinationPath "dist/$name.zip" -Force
 Write-Host "Created dist/$name.zip"

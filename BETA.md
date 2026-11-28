@@ -28,7 +28,7 @@ your eyes are the HDR quality test.
 
 ## What we want to know
 
-Fill in [FEEDBACK_TEMPLATE.md](FEEDBACK_TEMPLATE.md) (included in the zip).
+Fill in [docs/FEEDBACK_TEMPLATE.md](docs/FEEDBACK_TEMPLATE.md) (included in the zip).
 Most valuable: side-by-side impressions vs. Auto HDR / RTX HDR / RenoDX, highlight
 and black-level behaviour, UI brightness, banding, and any crashes (attach the log).
 
