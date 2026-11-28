@@ -5,7 +5,6 @@ members = ["crates/color", "crates/display", "crates/capture", "crates/render", 
 [workspace.package]
 version = "0.1.0"
 edition = "2021"
-repository = "https://github.com/mtalha7274/AnyHDR"
 rust-version = "1.80"
 
 [workspace.dependencies]
