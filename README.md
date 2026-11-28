@@ -8,6 +8,10 @@ doesn't change or mod the game, so it works with almost any game.
 ![Original vs SDR Enhance](docs/images/sdr-enhance.png)
 <sub>Illustration: AnyHDR's own image engine applied to a test scene (not a real game).</sub>
 
+### [⬇ Download AnyHDR for Windows](https://github.com/mtalha7274/AnyHDR/releases/latest)
+
+Get **AnyHDR-v…-win64.exe** from that page (just the program), or the **.zip** (program + guides).
+
 > **This is a beta.** Please tell us how it looks on your setup. See [BETA.md](BETA.md).
 
 ## What it does
@@ -27,7 +31,7 @@ AnyHDR picks the right mode automatically.
 
 ## How to use it
 
-1. Download **AnyHDR.exe** (or the zip, which adds this guide) from the Releases page and run it.
+1. [Download **AnyHDR.exe**](https://github.com/mtalha7274/AnyHDR/releases/latest) and run it (no install needed).
    If Windows warns you, click *More info → Run anyway*. The app isn't signed yet.
 2. Start your game in **Borderless** mode.
 3. While in the game, press **Ctrl + Alt + H**. That's it.
