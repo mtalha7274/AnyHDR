@@ -39,6 +39,9 @@ struct App {
     last_restart: Option<Instant>,
 }
 
+/// Settings window handle for `IsDialogMessageW` (keyboard navigation).
+static UI_HWND: std::sync::atomic::AtomicIsize = std::sync::atomic::AtomicIsize::new(0);
+
 thread_local! {
     static APP: RefCell<Option<App>> = const { RefCell::new(None) };
 }
@@ -127,6 +130,7 @@ pub fn run() {
         );
     }
     app.update_status();
+    UI_HWND.store(app.ui.hwnd.0 as isize, std::sync::atomic::Ordering::Relaxed);
     APP.with(|a| *a.borrow_mut() = Some(app));
     message_loop();
     APP.with(|a| {
@@ -175,7 +179,8 @@ fn message_loop() {
                 if msg.message == WM_QUIT {
                     return;
                 }
-                if !IsDialogMessageW(msg.hwnd, &msg).as_bool() {
+                let dlg = HWND(UI_HWND.load(std::sync::atomic::Ordering::Relaxed) as *mut _);
+                if !IsDialogMessageW(dlg, &msg).as_bool() {
                     let _ = TranslateMessage(&msg);
                     DispatchMessageW(&msg);
                 }
@@ -599,8 +604,13 @@ unsafe extern "system" fn wndproc(hwnd: HWND, msg: u32, wp: WPARAM, lp: LPARAM) 
             }))
         }
         WM_CLOSE => {
-            // Closing the settings window hides it; quit from the tray.
-            let _ = ShowWindow(hwnd, SW_HIDE);
+            // While converting, closing hides to the tray; when idle it quits.
+            let running = with_app(|a| a.session.is_some()).unwrap_or(false);
+            if running {
+                let _ = ShowWindow(hwnd, SW_HIDE);
+            } else {
+                PostQuitMessage(0);
+            }
             return LRESULT(0);
         }
         WM_DESTROY => {
