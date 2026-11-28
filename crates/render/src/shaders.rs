@@ -46,6 +46,9 @@ pub fn compile(src: &str, entry: &str, target: &str) -> Result<Vec<u8>> {
         .as_ref()
         .map(|e| String::from_utf8_lossy(unsafe { blob_bytes(e) }).into_owned())
         .unwrap_or_default();
+    if !msg.trim().is_empty() && r.is_ok() {
+        tracing::warn!("shader {entry} compiled with warnings: {msg}");
+    }
     if let Err(e) = r {
         tracing::error!("shader {entry} failed: {msg}");
         return Err(Error::new(e.code(), format!("{entry}: {msg}")));

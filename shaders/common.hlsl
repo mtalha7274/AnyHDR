@@ -51,6 +51,10 @@ cbuffer Params : register(b0)
     uint4 text_packed[4];
 };
 
+// pow on |x|: every call site has a non-negative base (sign handled separately).
+float spow(float x, float e) { return pow(abs(x), e); }
+float3 spow3(float3 x, float e) { return pow(abs(x), e); }
+
 bool has_flag(uint f) { return (flags & f) != 0u; }
 
 float luminance(float3 c) { return dot(c, float3(0.2126, 0.7152, 0.0722)); }
@@ -66,17 +70,17 @@ float3 adjust_saturation(float3 c, float s)
 float srgb_to_linear1(float e)
 {
     float a = abs(e);
-    float v = a <= 0.04045 ? a / 12.92 : pow((a + 0.055) / 1.055, 2.4);
+    float v = a <= 0.04045 ? a / 12.92 : spow((a + 0.055) / 1.055, 2.4);
     return e < 0.0 ? -v : v;
 }
 float linear_to_srgb1(float l)
 {
     float a = abs(l);
-    float v = a <= 0.0031308 ? a * 12.92 : 1.055 * pow(a, 1.0 / 2.4) - 0.055;
+    float v = a <= 0.0031308 ? a * 12.92 : 1.055 * spow(a, 1.0 / 2.4) - 0.055;
     return l < 0.0 ? -v : v;
 }
-float g22_to_linear1(float e) { float v = pow(abs(e), 2.2); return e < 0.0 ? -v : v; }
-float linear_to_g221(float l) { float v = pow(abs(l), 1.0 / 2.2); return l < 0.0 ? -v : v; }
+float g22_to_linear1(float e) { float v = spow(abs(e), 2.2); return e < 0.0 ? -v : v; }
+float linear_to_g221(float l) { float v = spow(abs(l), 1.0 / 2.2); return l < 0.0 ? -v : v; }
 
 // ---- dither ----------------------------------------------------------------
 uint hash3(uint x, uint y, uint seed)
@@ -131,7 +135,7 @@ float3 pre_tone(float3 c, uint x, uint y)
         }
         v = max(v, 0.0);
         v = max(v - black_level, 0.0) / (1.0 - black_level);
-        l[k] = pow(v, gamma_adj);
+        l[k] = spow(v, gamma_adj);
     }
     l = adjust_saturation(l, saturation_amt);
     if (tone_mode == TONE_HDR) l = gamut_expand(l, wide_gamut);
@@ -149,7 +153,7 @@ float game_curve(float s, float t, float a)
     return s + a * u * u;
 }
 
-float bt_rho(float l) { return 1.0 + 32.0 * pow(l / 10000.0, 1.0 / 2.4); }
+float bt_rho(float l) { return 1.0 + 32.0 * spow(l / 10000.0, 1.0 / 2.4); }
 
 float bt_inverse_tone(float yc)
 {
@@ -164,13 +168,13 @@ float bt_inverse_tone(float yc)
 
 float bt2446a_inverse_nits(float s, float l_hdr)
 {
-    float ys = pow(saturate(s), 1.0 / 2.4);
+    float ys = spow(saturate(s), 1.0 / 2.4);
     float ps = bt_rho(100.0);
     float yc = log(1.0 + (ps - 1.0) * ys) / log(ps);
     float yp = bt_inverse_tone(yc);
     float ph = bt_rho(l_hdr);
-    float yh = (pow(ph, yp) - 1.0) / (ph - 1.0);
-    return pow(yh, 2.4) * l_hdr;
+    float yh = (spow(ph, yp) - 1.0) / (ph - 1.0);
+    return spow(yh, 2.4) * l_hdr;
 }
 
 float3 itm_apply(float3 c, float s, float fs)
