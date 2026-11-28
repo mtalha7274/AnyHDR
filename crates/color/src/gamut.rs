@@ -1,4 +1,5 @@
 //! Gamut matrices (linear RGB, D65).
+#![allow(clippy::excessive_precision)]
 
 use crate::{lerp3, Rgb};
 

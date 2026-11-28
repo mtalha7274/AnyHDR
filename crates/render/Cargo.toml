@@ -1,13 +1,19 @@
 [package]
 name = "anyhdr-render"
+description = "D3D11 device, shaders, conversion passes, swapchain, timing and readback"
 version.workspace = true
 edition.workspace = true
 publish = false
 rust-version.workspace = true
 
 [dependencies]
+anyhdr-color.workspace = true
 tracing.workspace = true
+half = "2"
 
 [target.'cfg(windows)'.dependencies]
 windows.workspace = true
 windows-core.workspace = true
+
+[dev-dependencies]
+exr = "1.7"
