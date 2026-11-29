@@ -8,8 +8,7 @@ to understand nits, gamma or tone curves unless they want to.
 
 1. **One screen, one job, one primary button.** Every screen has exactly one
    prominent action; everything else is secondary.
-2. **Gated setup.** Required steps (move to Applications, screen-recording
-   permission) block progress until they are actually done, verified by the
+2. **Gated setup.** Required steps (screen-recording permission) block progress until they are actually done, verified by the
    app, not assumed. The app detects completion automatically; the user never
    has to guess whether it worked.
 3. **Progressive disclosure.** Default view = choose game, on/off, a 3-way look
@@ -28,9 +27,6 @@ to understand nits, gamma or tone curves unless they want to.
 ```
 First launch
   ├─ [Welcome] what it does (3 bullets) ................ "Get started"
-  ├─ [Move to Applications]  (only if running from Downloads / translocated)
-  │     macOS forgets permissions for apps run from Downloads.
-  │     "Move to Applications & reopen"  (required; no skip)
   ├─ [Allow screen recording]  (required; no skip)
   │     1 Open System Settings  2 Turn on AnyHDR  3 Come back
   │     • app triggers the system prompt and registers itself in the list
@@ -80,5 +76,6 @@ design is validated once and then applied to Windows.
 * New Mac user, fresh install from the zip: reaches "Running" without reading
   docs; cannot reach Main without a working permission.
 * Permission revoked while installed → next launch lands on the permission step.
-* Running from Downloads → guided to Applications first.
+* The setup window never covers the macOS permission prompt or System
+  Settings (normal window level until a game is being enhanced).
 * Every control has a sensible default; Reset restores them.

@@ -49,7 +49,7 @@ enum Look: String, CaseIterable, Identifiable {
 /// UI state for the whole app (main thread).
 @MainActor
 final class AppModel: ObservableObject {
-    enum Step { case welcome, moveToApplications, permission, main }
+    enum Step { case welcome, permission, main }
 
     @Published var step: Step = .welcome
     @Published var permission: SystemSetup.Permission = .missing
@@ -96,10 +96,6 @@ final class AppModel: ObservableObject {
 
     /// Decide where to start. Required steps are re-checked on every launch.
     func launch() {
-        if SystemSetup.needsMoveToApplications {
-            step = UserDefaults.standard.bool(forKey: onboardedKey) ? .moveToApplications : .welcome
-            return
-        }
         Task {
             permission = await SystemSetup.checkPermission()
             if permission == .granted {
@@ -113,21 +109,11 @@ final class AppModel: ObservableObject {
     }
 
     func finishWelcome() {
-        if SystemSetup.needsMoveToApplications {
-            step = .moveToApplications
-        } else if permission == .granted {
+        if permission == .granted {
             completeOnboarding()
         } else {
             step = .permission
             beginPermissionStep()
-        }
-    }
-
-    func moveToApplications() {
-        do {
-            try SystemSetup.moveToApplicationsAndRelaunch()
-        } catch {
-            notice = "Couldn't move AnyHDR automatically (\(error.localizedDescription)). Drag AnyHDR.app into your Applications folder in Finder, then open it from there."
         }
     }
 

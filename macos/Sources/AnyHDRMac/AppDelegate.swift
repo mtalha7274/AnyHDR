@@ -1,5 +1,6 @@
 import AppKit
 import SwiftUI
+import Combine
 
 @MainActor
 final class AppDelegate: NSObject, NSApplicationDelegate {
@@ -7,6 +8,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     private var model: AppModel?
     private var window: NSWindow?
     private var statusMenu: StatusMenu?
+    private var levelWatch: AnyCancellable?
 
     func applicationDidFinishLaunching(_ notification: Notification) {
         guard ensureSingleInstance() else { return }
@@ -31,13 +33,18 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         win.title = "AnyHDR"
         win.titlebarAppearsTransparent = true
         win.isReleasedWhenClosed = false
-        win.level = .floating // stays above the overlay while you tune
         win.contentView = NSHostingView(rootView: RootView(model: model))
         win.contentMinSize = NSSize(width: 480, height: 620)
         win.contentMaxSize = NSSize(width: 480, height: 4000)
         win.center()
         win.makeKeyAndOrderFront(nil)
         window = win
+        // Normal window during setup, so macOS permission prompts and System
+        // Settings appear on top of it. Only while a game is being enhanced
+        // does it float, to stay above the game overlay while you tune.
+        levelWatch = model.$running.combineLatest(model.$step).sink { [weak win] running, step in
+            win?.level = (running != nil && step == .main) ? .floating : .normal
+        }
         NSApp.activate(ignoringOtherApps: true)
 
         statusMenu = StatusMenu(model: model) { [weak self] in self?.showWindow() }

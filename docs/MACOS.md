@@ -14,15 +14,14 @@ Requirements: macOS 13 Ventura or newer, Apple Silicon or Intel.
 
 1. Download `AnyHDR-vX.Y.Z-macos.zip` from the
    [release page](https://github.com/mtalha7274/AnyHDR/releases/latest) (or the
-   `AnyHDR-macos` CI artefact) and double-click to unzip. Move **AnyHDR.app** to
-   *Applications*.
+   `AnyHDR-macos` CI artefact) and double-click to unzip. You can run it straight
+   from Downloads, or move **AnyHDR.app** to *Applications* to keep it.
 2. The app isn't notarised by Apple yet, so the first launch is blocked:
    - **macOS 15 Sequoia or newer:** open it once (it's blocked), then
      *System Settings → Privacy & Security* → scroll down → **Open Anyway**.
    - **macOS 13–14:** right-click AnyHDR.app → **Open** → **Open**.
-   - Or in Terminal: `xattr -dr com.apple.quarantine /Applications/AnyHDR.app`
+   - Or in Terminal: `xattr -dr com.apple.quarantine ~/Downloads/AnyHDR.app` (or wherever you put it)
 3. AnyHDR then walks you through setup and won't continue until each step works:
-   - **Move to Applications** (only if you opened it from Downloads), one click.
    - **Allow screen recording**, click *Open System Settings*, turn on AnyHDR,
      come back; AnyHDR notices automatically. If it keeps waiting, click
      *Fix it automatically*: it clears a permission left over from an older

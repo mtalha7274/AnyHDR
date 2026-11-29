@@ -10,7 +10,6 @@ struct RootView: View {
         Group {
             switch model.step {
             case .welcome: WelcomeView(model: model)
-            case .moveToApplications: MoveView(model: model)
             case .permission: PermissionView(model: model)
             case .main: MainView(model: model)
             }
@@ -47,7 +46,7 @@ struct StepPage<Content: View>: View {
     private var page: some View {
         VStack(spacing: 18) {
             if let index {
-                StepDots(current: index, total: 3)
+                StepDots(current: index, total: 2)
             }
             Image(systemName: symbol)
                 .font(.system(size: 52, weight: .regular))
@@ -124,20 +123,6 @@ struct WelcomeView: View {
     }
 }
 
-struct MoveView: View {
-    @ObservedObject var model: AppModel
-    var body: some View {
-        StepPage(index: 1, symbol: "folder.badge.plus", title: "Move AnyHDR to Applications",
-                 subtitle: "macOS doesn't remember permissions for apps opened from Downloads. AnyHDR needs to live in your Applications folder.") {
-            Button("Move to Applications & reopen") { model.moveToApplications() }
-                .buttonStyle(.borderedProminent)
-                .controlSize(.large)
-                .keyboardShortcut(.defaultAction)
-            if let n = model.notice { Notice(text: n) }
-        }
-    }
-}
-
 struct PermissionView: View {
     @ObservedObject var model: AppModel
     @State private var showHelp = false
@@ -145,7 +130,7 @@ struct PermissionView: View {
     private var stuck: Bool { model.permission == .missing && model.permissionWaitSeconds > 5 }
 
     var body: some View {
-        StepPage(index: 2, symbol: "rectangle.dashed.badge.record", title: "Allow screen recording",
+        StepPage(index: 1, symbol: "rectangle.dashed.badge.record", title: "Allow screen recording",
                  subtitle: "AnyHDR needs to see your game's window to enhance it. Nothing is recorded or saved, and nothing leaves your Mac.") {
             VStack(alignment: .leading, spacing: 12) {
                 instruction(1, "Click **Open System Settings**.")
@@ -182,7 +167,7 @@ struct PermissionView: View {
 
             DisclosureGroup("More help", isExpanded: $showHelp) {
                 VStack(alignment: .leading, spacing: 8) {
-                    Text("• **AnyHDR isn't in the list?** Click the **+** button under the list, choose AnyHDR in Applications, then turn it on.")
+                    Text("• **AnyHDR isn't in the list?** Click the **+** button under the list, choose AnyHDR (wherever you saved it), then turn it on.")
                     Text("• **Turned on, but still waiting?** Click **Fix it automatically** above. It clears the old permission so you can turn AnyHDR on again.")
                     Text("• **Prefer Terminal?** Run this, then turn AnyHDR on again and reopen it:")
                     HStack {
