@@ -15,7 +15,7 @@ pub struct WindowEntry {
 
 impl WindowEntry {
     pub fn label(&self) -> String {
-        format!("{} — {}", self.exe, self.title)
+        format!("{}: {}", self.exe, self.title)
     }
 }
 

@@ -28,7 +28,7 @@ impl Tray {
             uID: 1,
             uFlags: NIF_ICON | NIF_MESSAGE | NIF_TIP,
             uCallbackMessage: WM_TRAY,
-            hIcon: unsafe { LoadIconW(None, IDI_APPLICATION).unwrap_or_default() },
+            hIcon: super::util::app_icon(),
             ..Default::default()
         };
         set_tip(&mut data, "AnyHDR");

@@ -1,7 +1,7 @@
 //! Config and per-game profiles: JSON files in `%APPDATA%\AnyHDR\`.
 //!
-//! * `config.json` — app config (hotkeys, defaults, UI prefs)
-//! * `profiles/<exe>.json` — `ConvertSettings` for one executable (lower-case name)
+//! * `config.json`, app config (hotkeys, defaults, UI prefs)
+//! * `profiles/<exe>.json`, `ConvertSettings` for one executable (lower-case name)
 
 use crate::settings::ConvertSettings;
 use serde::{Deserialize, Serialize};

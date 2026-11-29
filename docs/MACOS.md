@@ -2,7 +2,7 @@
 
 **What it does on a Mac:** SDR Enhance (a punchier, more "HDR-like" look),
 the before/after split and the brightness map. It works with **native Mac
-games** and **browser games** — any app window.
+games** and **browser games**, any app window.
 
 **What it doesn't do (yet):** real HDR output. Most MacBooks (including the
 13-inch MacBook Pro M1 and all MacBook Airs) have SDR screens. Real HDR on Mac
@@ -14,23 +14,28 @@ Requirements: macOS 13 Ventura or newer, Apple Silicon or Intel.
 
 1. Download `AnyHDR-vX.Y.Z-macos.zip` from the
    [release page](https://github.com/mtalha7274/AnyHDR/releases/latest) (or the
-   `AnyHDR-macos` CI artefact) and double-click to unzip. Move **AnyHDR.app** to
-   *Applications*.
+   `AnyHDR-macos` CI artefact) and double-click to unzip. You can run it straight
+   from Downloads, or move **AnyHDR.app** to *Applications* to keep it.
 2. The app isn't notarised by Apple yet, so the first launch is blocked:
    - **macOS 15 Sequoia or newer:** open it once (it's blocked), then
      *System Settings → Privacy & Security* → scroll down → **Open Anyway**.
    - **macOS 13–14:** right-click AnyHDR.app → **Open** → **Open**.
-   - Or in Terminal: `xattr -dr com.apple.quarantine /Applications/AnyHDR.app`
-3. Allow screen recording when asked: *System Settings → Privacy & Security →
-   Screen & System Audio Recording* → turn on **AnyHDR**, then quit and reopen
-   AnyHDR. (AnyHDR only captures the one window you choose; nothing leaves your Mac.)
+   - Or in Terminal: `xattr -dr com.apple.quarantine ~/Downloads/AnyHDR.app` (or wherever you put it)
+3. AnyHDR then walks you through setup and won't continue until each step works:
+   - **Allow screen recording**, click *Open System Settings*, turn on AnyHDR,
+     come back; AnyHDR notices automatically. If it keeps waiting, click
+     *Fix it automatically*: it clears a permission left over from an older
+     copy of AnyHDR, then you turn AnyHDR on again.
+   (AnyHDR only looks at the one window you choose; nothing is saved or sent anywhere.)
 
 ## Use
 
 1. Start your game (or open the browser game). **Windowed or macOS full screen
    both work.**
-2. In AnyHDR press **Refresh**, pick the game's window, press **Start**.
-   Or click into the game and press **⌃⌥H** (Control + Option + H).
+2. In AnyHDR pick the game in the list and press **Start enhancing**
+   (or double-click it). Or click into the game and press **⌃⌥H** (Control + Option + H).
+   Choose a look (*Subtle*, *Balanced* or *Vivid*) and fine-tune with *Intensity*.
+   The ✨ icon in the menu bar controls everything while you play.
 3. Click back into the game and play. The converted picture is shown on top of
    the game; clicks and keys go straight to the game.
 
@@ -73,8 +78,9 @@ version, game, what you saw).
   only with AnyHDR on, tell us. (Chrome workaround: start Chrome with
   `--disable-backgrounding-occluded-windows`.)
 - No per-game profiles on Mac yet (one set of settings for everything).
-- The app is ad-hoc signed; after updating, macOS may ask for the screen
-  recording permission again.
+- The app is ad-hoc signed (no Apple Developer ID yet). From v0.2.1 updates
+  keep the screen-recording permission; coming from an older build you may
+  need *Fix it automatically* once.
 
 ## How it works (technical)
 

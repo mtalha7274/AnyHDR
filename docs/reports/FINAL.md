@@ -1,4 +1,4 @@
-# AnyHDR v0.1.0 — final MVP report
+# AnyHDR v0.1.0: final MVP report
 
 ## What's done
 

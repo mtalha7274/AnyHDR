@@ -1,4 +1,4 @@
-# AnyHDR — Architecture (v1 MVP)
+# AnyHDR: Architecture (v1 MVP)
 
 Status: plan written before implementation (M0) and kept up to date as milestones land.
 See `DECISIONS.md` for every judgement call and `reports/` for per-milestone reports.
@@ -40,7 +40,7 @@ Mouse input passes through to the game; the overlay never gets focus.
 | `crates/display` (`anyhdr-display`) | Windows | DXGI output lookup for an `HMONITOR`, `IDXGIOutput6::GetDesc1` (HDR active, Max/MaxFullFrame luminance), `DISPLAYCONFIG_SDR_WHITE_LEVEL`, Windows build number. Compiles to an empty crate elsewhere. |
 | `crates/capture` (`anyhdr-capture`) | Windows | WGC session written directly on windows-rs: item from HWND, free-threaded frame pool (FP16 or BGRA8), cursor/border flags (best effort), resize detection, closed detection, latest-frame draining (drop stale). |
 | `crates/render` (`anyhdr-render`) | Windows | D3D11 device (hardware on the game's adapter, or WARP), runtime HLSL compilation (`D3DCompile`, embedded sources), `ConversionStage` trait + `ShaderStage` impl, overlay swapchain management, GPU timestamp timing, readback for screenshots. WARP golden tests live in `crates/render/tests`. |
-| `crates/app` (`anyhdr`) | lib: any, bin: Windows | Settings model, profiles (JSON in `%APPDATA%\AnyHDR\`), hotkey parsing, screenshot encoding (EXR + PNG) — all cross-platform and unit tested. Windows-only: message loop, overlay window, settings window (plain Win32 controls), tray icon, `RegisterHotKey`, window picker, logging setup. |
+| `crates/app` (`anyhdr`) | lib: any, bin: Windows | Settings model, profiles (JSON in `%APPDATA%\AnyHDR\`), hotkey parsing, screenshot encoding (EXR + PNG): all cross-platform and unit tested. Windows-only: message loop, overlay window, settings window (plain Win32 controls), tray icon, `RegisterHotKey`, window picker, logging setup. |
 
 `shaders/` holds the HLSL (embedded with `include_str!`). `tests/images/` holds
 synthetic/CC0 test images (generated procedurally in tests; see DECISIONS D-012).
@@ -96,7 +96,7 @@ scRGB value = `n / 80`.
      `v += k·soft(v − blur(v))`; mild toe/shoulder S-curve; saturation boost;
      clamp to [0, 1].
 7. **Debug overlays**: heatmap (log-scale false colour of the *HDR-mode* output
-   nits — always computed with the HDR parameters, so it is meaningful on an SDR
+   nits, always computed with the HDR parameters, so it is meaningful on an SDR
    monitor), A/B split (left = untouched input), stats text.
 8. **Encode**: HDR → scRGB linear `n/80` (FP16). SDR → `x^(1/2.2)` + TPDF dither
    ±1 LSB, written to a UNORM swapchain.

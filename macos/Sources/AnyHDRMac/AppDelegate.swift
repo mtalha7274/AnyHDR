@@ -1,94 +1,102 @@
 import AppKit
-import ScreenCaptureKit
+import SwiftUI
+import Combine
 
+@MainActor
 final class AppDelegate: NSObject, NSApplicationDelegate {
     private var controller: Controller?
-    private var settingsWindow: SettingsWindow?
-    private var statsTimer: Timer?
+    private var model: AppModel?
+    private var window: NSWindow?
+    private var statusMenu: StatusMenu?
+    private var levelWatch: AnyCancellable?
 
     func applicationDidFinishLaunching(_ notification: Notification) {
+        guard ensureSingleInstance() else { return }
         buildMenu()
         do {
             controller = try Controller()
         } catch {
             let alert = NSAlert()
             alert.messageText = "AnyHDR can't start"
-            alert.informativeText = "\(error)"
+            alert.informativeText = "This Mac's graphics (Metal) couldn't be used: \(error)"
             alert.runModal()
             NSApp.terminate(nil)
             return
         }
         guard let controller else { return }
-        let win = SettingsWindow(controller: controller)
-        settingsWindow = win
-        controller.onStatusChange = { [weak win] in win?.updateStats() }
+        let model = AppModel(controller: controller)
+        self.model = model
+
+        let win = NSWindow(contentRect: NSRect(x: 0, y: 0, width: 480, height: 700),
+                           styleMask: [.titled, .closable, .miniaturizable, .resizable, .fullSizeContentView],
+                           backing: .buffered, defer: false)
+        win.title = "AnyHDR"
+        win.titlebarAppearsTransparent = true
+        win.isReleasedWhenClosed = false
+        win.contentView = NSHostingView(rootView: RootView(model: model))
+        win.contentMinSize = NSSize(width: 480, height: 620)
+        win.contentMaxSize = NSSize(width: 480, height: 4000)
+        win.center()
         win.makeKeyAndOrderFront(nil)
+        window = win
+        // Normal window during setup, so macOS permission prompts and System
+        // Settings appear on top of it. Only while a game is being enhanced
+        // does it float, to stay above the game overlay while you tune.
+        levelWatch = model.$running.combineLatest(model.$step).sink { [weak win] running, step in
+            win?.level = (running != nil && step == .main) ? .floating : .normal
+        }
         NSApp.activate(ignoringOtherApps: true)
 
-        if !CGPreflightScreenCaptureAccess() {
-            CGRequestScreenCaptureAccess()
-            win.setStatus("Allow AnyHDR in System Settings → Privacy & Security → Screen & System Audio Recording, then quit and reopen AnyHDR.")
-        } else {
-            win.setStatus("Start your game (Mac game or browser game), press Refresh, pick its window and press Start. Or click the game and press ⌃⌥H.")
-        }
-        win.refreshWindows()
+        statusMenu = StatusMenu(model: model) { [weak self] in self?.showWindow() }
 
         let failed = HotKeys.shared.register()
         if !failed.isEmpty {
-            win.setStatus("These shortcuts are used by another app: \(failed.joined(separator: ", "))")
+            model.notice = "These shortcuts are used by another app: \(failed.joined(separator: ", "))"
         }
-        HotKeys.shared.handler = { [weak self] id in self?.hotkey(id) }
-
-        statsTimer = Timer.scheduledTimer(withTimeInterval: 0.5, repeats: true) { [weak self] _ in
-            self?.settingsWindow?.updateStats()
+        HotKeys.shared.handler = { [weak model] id in
+            Task { @MainActor in
+                guard let model else { return }
+                switch id {
+                case HotKeys.toggle: model.hotkeyToggle()
+                case HotKeys.split: model.settings.split.toggle()
+                case HotKeys.heatmap: model.settings.heatmap.toggle()
+                case HotKeys.screenshot: model.screenshot()
+                default: break
+                }
+            }
         }
+        model.launch()
     }
 
-    private func hotkey(_ id: UInt32) {
-        guard let controller, let win = settingsWindow else { return }
-        switch id {
-        case HotKeys.toggle:
-            if controller.target != nil {
-                controller.enabled.toggle()
-            } else {
-                startOnFrontWindow()
-            }
-        case HotKeys.split:
-            var s = controller.settings
-            s.split.toggle()
-            controller.settings = s
-            win.refresh()
-        case HotKeys.screenshot:
-            win.screenshot()
-        case HotKeys.heatmap:
-            var s = controller.settings
-            s.heatmap.toggle()
-            controller.settings = s
-            win.refresh()
-        default:
-            break
+    /// Only one AnyHDR may run. A relaunched instance waits for the old one
+    /// to quit; any other second launch hands over to the running one.
+    private func ensureSingleInstance() -> Bool {
+        let me = NSRunningApplication.current
+        func others() -> [NSRunningApplication] {
+            NSRunningApplication.runningApplications(withBundleIdentifier: SystemSetup.bundleID)
+                .filter { $0.processIdentifier != me.processIdentifier && !$0.isTerminated }
         }
+        if others().isEmpty { return true }
+        if CommandLine.arguments.contains(SystemSetup.relaunchFlag) {
+            for _ in 0..<50 where !others().isEmpty {
+                RunLoop.current.run(until: Date().addingTimeInterval(0.1))
+            }
+            others().forEach { $0.terminate() }
+            return true
+        }
+        others().first?.activate(options: [.activateAllWindows])
+        NSApp.terminate(nil)
+        return false
     }
 
-    /// ⌃⌥H with nothing running: convert the front-most window of the front app.
-    private func startOnFrontWindow() {
-        guard let front = NSWorkspace.shared.frontmostApplication,
-              front.processIdentifier != ProcessInfo.processInfo.processIdentifier else {
-            settingsWindow?.setStatus("Click your game first, then press ⌃⌥H.")
-            return
-        }
-        Task { @MainActor in
-            guard let windows = try? await listWindows() else {
-                settingsWindow?.setStatus("Screen Recording permission is missing.")
-                return
-            }
-            // SCShareableContent lists windows front-to-back.
-            if let w = windows.first(where: { $0.owningApplication?.processID == front.processIdentifier && $0.isOnScreen }) {
-                settingsWindow?.start(w)
-            } else {
-                settingsWindow?.setStatus("No window found for \(front.localizedName ?? "the front app").")
-            }
-        }
+    private func showWindow() {
+        window?.makeKeyAndOrderFront(nil)
+        NSApp.activate(ignoringOtherApps: true)
+    }
+
+    func applicationShouldHandleReopen(_ sender: NSApplication, hasVisibleWindows flag: Bool) -> Bool {
+        showWindow()
+        return true
     }
 
     private func buildMenu() {
@@ -98,8 +106,16 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         let appMenu = NSMenu()
         appMenu.addItem(withTitle: "Quit AnyHDR", action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q")
         appItem.submenu = appMenu
+        let editItem = NSMenuItem()
+        main.addItem(editItem)
+        let edit = NSMenu(title: "Edit")
+        edit.addItem(withTitle: "Copy", action: #selector(NSText.copy(_:)), keyEquivalent: "c")
+        editItem.submenu = edit
         NSApp.mainMenu = main
     }
 
-    func applicationShouldTerminateAfterLastWindowClosed(_ sender: NSApplication) -> Bool { true }
+    // Closing the window keeps AnyHDR running in the menu bar while a game is enhanced.
+    func applicationShouldTerminateAfterLastWindowClosed(_ sender: NSApplication) -> Bool {
+        model?.running == nil
+    }
 }

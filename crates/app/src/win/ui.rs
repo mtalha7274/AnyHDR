@@ -128,7 +128,7 @@ impl Ui {
                 hInstance: hinst.into(),
                 lpszClassName: CLASS,
                 hCursor: LoadCursorW(None, IDC_ARROW)?,
-                hIcon: LoadIconW(None, IDI_APPLICATION)?,
+                hIcon: super::util::app_icon(),
                 hbrBackground: HBRUSH((COLOR_BTNFACE.0 + 1) as isize as *mut _),
                 ..Default::default()
             };

@@ -1,4 +1,4 @@
-//! Oklab (Björn Ottosson, 2020; published formulas) — used by tests to measure hue drift.
+//! Oklab (Björn Ottosson, 2020; published formulas), used by tests to measure hue drift.
 #![allow(clippy::excessive_precision)]
 
 use crate::Rgb;

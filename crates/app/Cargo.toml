@@ -26,5 +26,8 @@ windows.workspace = true
 windows-core.workspace = true
 tracing-subscriber = { version = "0.3", default-features = false, features = ["fmt", "std", "ansi"] }
 
+[build-dependencies]
+embed-resource = "3"
+
 [dev-dependencies]
 tempdir-lite = { package = "tempfile", version = "3" }
