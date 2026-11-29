@@ -56,6 +56,9 @@ jobs:
 
   macos:
     name: macOS (Metal port, golden tests vs Rust reference, app bundle)
+    # macOS runners cost 10x the minutes: only on main, version tags, and
+    # manual runs (including releases).
+    if: github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/tags/v') || github.event_name == 'workflow_dispatch'
     runs-on: macos-latest
     steps:
       - uses: actions/checkout@v4
