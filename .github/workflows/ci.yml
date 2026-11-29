@@ -45,6 +45,7 @@ jobs:
           ./scripts/package-linux.sh
       - uses: actions/upload-artifact@v4
         with:
+          retention-days: 3
           name: AnyHDR-linux
           path: |
             dist/*.tar.gz
@@ -69,6 +70,7 @@ jobs:
         run: ./macos/scripts/package.sh "$(cargo metadata --no-deps --format-version 1 | python3 -c 'import sys,json;print([p for p in json.load(sys.stdin)["packages"] if p["name"]=="anyhdr"][0]["version"])')"
       - uses: actions/upload-artifact@v4
         with:
+          retention-days: 3
           name: AnyHDR-macos
           path: macos/dist/*.zip
 
@@ -92,6 +94,7 @@ jobs:
         run: ./scripts/package.ps1
       - uses: actions/upload-artifact@v4
         with:
+          retention-days: 3
           name: AnyHDR-win64
           path: |
             dist/*.zip
@@ -99,6 +102,7 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
+          retention-days: 3
           name: golden-exr
           path: golden-out/
           if-no-files-found: ignore
