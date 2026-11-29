@@ -21,16 +21,21 @@ Requirements: macOS 13 Ventura or newer, Apple Silicon or Intel.
      *System Settings → Privacy & Security* → scroll down → **Open Anyway**.
    - **macOS 13–14:** right-click AnyHDR.app → **Open** → **Open**.
    - Or in Terminal: `xattr -dr com.apple.quarantine /Applications/AnyHDR.app`
-3. Allow screen recording when asked: *System Settings → Privacy & Security →
-   Screen & System Audio Recording* → turn on **AnyHDR**, then quit and reopen
-   AnyHDR. (AnyHDR only captures the one window you choose; nothing leaves your Mac.)
+3. AnyHDR then walks you through setup and won't continue until each step works:
+   - **Move to Applications** (only if you opened it from Downloads) — one click.
+   - **Allow screen recording** — click *Open System Settings*, turn on AnyHDR,
+     come back; AnyHDR notices automatically. If it keeps waiting, click
+     *Reopen AnyHDR*; the *It's not working* section covers the rest.
+   (AnyHDR only looks at the one window you choose; nothing is saved or sent anywhere.)
 
 ## Use
 
 1. Start your game (or open the browser game). **Windowed or macOS full screen
    both work.**
-2. In AnyHDR press **Refresh**, pick the game's window, press **Start**.
-   Or click into the game and press **⌃⌥H** (Control + Option + H).
+2. In AnyHDR pick the game in the list and press **Start enhancing**
+   (or double-click it). Or click into the game and press **⌃⌥H** (Control + Option + H).
+   Choose a look — *Subtle*, *Balanced* or *Vivid* — and fine-tune with *Intensity*.
+   The ✨ icon in the menu bar controls everything while you play.
 3. Click back into the game and play. The converted picture is shown on top of
    the game; clicks and keys go straight to the game.
 
