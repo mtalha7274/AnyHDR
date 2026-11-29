@@ -199,12 +199,17 @@ struct PermissionView: View {
                 .font(.headline)
                 .foregroundStyle(.orange)
             Text(model.didAutoFix
-                 ? "Done. Now turn **AnyHDR** on again in System Settings. If macOS asks to quit and reopen, choose **Quit & Reopen**."
-                 : "macOS is probably remembering an older copy of AnyHDR. One click clears it, then you turn AnyHDR on again.")
+                 ? "Done. Now turn **AnyHDR** on again in System Settings, then click **Reopen AnyHDR**."
+                 : "macOS usually needs AnyHDR to restart before the permission works. Click **Reopen AnyHDR**. Still waiting after that? macOS may be remembering an older copy of AnyHDR: click **Fix it automatically**, then turn AnyHDR on again.")
                 .font(.callout)
                 .fixedSize(horizontal: false, vertical: true)
-            Button(model.didAutoFix ? "Fix again" : "Fix it automatically") { model.fixPermission() }
-                .controlSize(.large)
+            HStack {
+                Button("Reopen AnyHDR") { SystemSetup.relaunch() }
+                    .buttonStyle(.borderedProminent)
+                    .controlSize(.large)
+                Button(model.didAutoFix ? "Fix again" : "Fix it automatically") { model.fixPermission() }
+                    .controlSize(.large)
+            }
         }
         .padding(14)
         .frame(maxWidth: .infinity, alignment: .leading)

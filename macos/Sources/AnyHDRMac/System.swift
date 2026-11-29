@@ -15,20 +15,24 @@ enum SystemSetup {
     static let settingsURL = URL(string: "x-apple.systempreferences:com.apple.preference.security?Privacy_ScreenCapture")!
     static let bundleID = Bundle.main.bundleIdentifier ?? "io.github.mtalha7274.anyhdr"
 
-    /// The ground truth is whether ScreenCaptureKit actually lets us list
-    /// windows; the preflight flag can be stale until the app is reopened.
+    /// Silent check first: `CGPreflightScreenCaptureAccess` never shows a
+    /// prompt. Only when macOS reports access do we confirm with
+    /// ScreenCaptureKit (which, without access, would make macOS show its
+    /// prompt again on every call).
     static func checkPermission() async -> Permission {
-        let preflight = CGPreflightScreenCaptureAccess()
+        guard CGPreflightScreenCaptureAccess() else { return .missing }
         let works = (try? await SCShareableContent.excludingDesktopWindows(true, onScreenWindowsOnly: true)) != nil
-        if works { return .granted }
-        return preflight ? .needsRelaunch : .missing
+        return works ? .granted : .needsRelaunch
     }
 
-    /// Ask macOS to show its prompt and to list AnyHDR in System Settings.
-    /// Both calls are needed: on some versions only one of them registers the app.
-    static func requestPermission() {
+    private static var requestedThisLaunch = false
+
+    /// Show the macOS prompt (and list AnyHDR in System Settings) at most once
+    /// per launch. `force` is for the explicit "Fix it automatically" button.
+    static func requestPermission(force: Bool = false) {
+        guard force || !requestedThisLaunch else { return }
+        requestedThisLaunch = true
         _ = CGRequestScreenCaptureAccess()
-        Task { _ = try? await SCShareableContent.excludingDesktopWindows(true, onScreenWindowsOnly: true) }
     }
 
     static func openPermissionSettings() {

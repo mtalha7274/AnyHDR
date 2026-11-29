@@ -124,7 +124,7 @@ final class AppModel: ObservableObject {
         SystemSetup.resetPermission()
         didAutoFix = true
         permissionWaitSeconds = 0
-        SystemSetup.requestPermission()
+        SystemSetup.requestPermission(force: true)
         DispatchQueue.main.asyncAfter(deadline: .now() + 0.8) { SystemSetup.openPermissionSettings() }
     }
 
