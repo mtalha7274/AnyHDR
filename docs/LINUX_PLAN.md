@@ -1,6 +1,6 @@
 # AnyHDR for Linux (SteamOS, Bazzite and other gaming distros): plan
 
-Status: plan only, nothing built yet. Facts marked **(verify)** come from
+Status (v0.3 preview): **L1 done** (Vulkan renderer, golden tests on lavapipe in CI), **L4 done** (Game Mode helper `anyhdr-linux gamemode` with ScopeBuddy support, `doctor`, `bench`), Linux packaged in CI and releases as a tarball. **Not built yet:** L0 spikes (need SteamOS/Bazzite hardware), L2/L3 desktop overlay (portal capture, layer-shell, HDR presentation), L5 Flatpak, L6. Facts marked **(verify)** come from
 community reports and must be confirmed in a spike before we depend on them.
 
 ## 1. Decision in one paragraph

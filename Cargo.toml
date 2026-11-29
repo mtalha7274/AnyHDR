@@ -1,6 +1,6 @@
 [workspace]
 resolver = "2"
-members = ["crates/color", "crates/display", "crates/capture", "crates/render", "crates/app"]
+members = ["crates/color", "crates/display", "crates/capture", "crates/render", "crates/app", "crates/vk", "crates/linux"]
 
 [workspace.package]
 version = "0.2.1"
@@ -12,6 +12,7 @@ anyhdr-color = { path = "crates/color" }
 anyhdr-display = { path = "crates/display" }
 anyhdr-capture = { path = "crates/capture" }
 anyhdr-render = { path = "crates/render" }
+anyhdr-vk = { path = "crates/vk" }
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
 tracing = "0.1"

@@ -1,0 +1,12 @@
+[package]
+name = "anyhdr-vk"
+description = "Linux Vulkan renderer: the AnyHDR conversion passes on Vulkan (SPIR-V from the shared HLSL)"
+version.workspace = true
+edition.workspace = true
+publish = false
+rust-version.workspace = true
+
+[dependencies]
+anyhdr-color.workspace = true
+ash = "0.38"
+half = "2"

@@ -12,6 +12,9 @@ doesn't change or mod the game, so it works with almost any game.
 
 Get **AnyHDR-v…-win64.exe** from that page (just the program), or the **.zip** (program + guides).
 
+**On SteamOS or Bazzite?** An early Linux preview sets up HDR for SDR games in
+Game Mode: get **AnyHDR-v…-linux-x86_64.tar.gz** and see the [Linux guide](docs/LINUX.md).
+
 **On a Mac?** There's an experimental Mac version (SDR Enhance for Mac games and
 browser games): get **AnyHDR-v…-macos.zip** from the same page and see the
 [Mac guide](docs/MACOS.md).
