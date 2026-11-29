@@ -1,0 +1,21 @@
+[package]
+name = "anyhdr-linux"
+description = "AnyHDR for Linux (SteamOS, Bazzite): Game Mode helper, environment doctor, Vulkan benchmark"
+version.workspace = true
+edition.workspace = true
+publish = false
+rust-version.workspace = true
+
+[[bin]]
+name = "anyhdr-linux"
+path = "src/main.rs"
+
+[dependencies]
+anyhdr-color.workspace = true
+
+[target.'cfg(target_os = "linux")'.dependencies]
+anyhdr-vk.workspace = true
+ash = "0.38"
+
+[dev-dependencies]
+tempfile = "3"

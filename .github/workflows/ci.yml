@@ -21,7 +21,7 @@ permissions:
 
 jobs:
   linux:
-    name: Linux (fmt, clippy, colour tests, cargo-deny)
+    name: Linux (fmt, clippy, tests, Vulkan golden tests, cargo-deny, package)
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -29,13 +29,26 @@ jobs:
         with:
           components: rustfmt, clippy
       - uses: Swatinem/rust-cache@v2
+      - name: Install Vulkan (lavapipe software driver) and glslang
+        run: sudo apt-get update -q && sudo apt-get install -y mesa-vulkan-drivers libvulkan1 glslang-tools
+      - name: Validate HLSL syntax and rebuild SPIR-V from the current HLSL
+        run: |
+          ./scripts/check-shaders.sh
+          ./scripts/build-spirv.sh
       - run: cargo fmt --all -- --check
       - run: cargo clippy --workspace --all-targets -- -D warnings
-      - run: cargo test --workspace
-      - name: Validate HLSL syntax (glslang HLSL front-end)
+      - name: Tests (including Vulkan golden tests on lavapipe)
+        run: cargo test --workspace -- --nocapture
+      - name: Build and package the Linux tool
         run: |
-          sudo apt-get install -y glslang-tools
-          ./scripts/check-shaders.sh
+          cargo build --release -p anyhdr-linux
+          ./scripts/package-linux.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: AnyHDR-linux
+          path: |
+            dist/*.tar.gz
+            dist/*.sha256
       - uses: EmbarkStudios/cargo-deny-action@v2
         with:
           command: check licenses bans sources
@@ -106,6 +119,6 @@ jobs:
         run: |
           tag="${{ inputs.release_tag }}"
           if [ -z "$tag" ]; then tag="${{ github.ref_name }}"; fi
-          gh release create "$tag" artifacts/AnyHDR-win64/* artifacts/AnyHDR-macos/* \
+          gh release create "$tag" artifacts/AnyHDR-win64/* artifacts/AnyHDR-macos/* artifacts/AnyHDR-linux/* \
             --repo "${{ github.repository }}" --target "${{ github.sha }}" --latest \
             --title "AnyHDR $tag (beta)" --notes-file BETA.md
