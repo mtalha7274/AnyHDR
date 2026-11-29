@@ -120,6 +120,17 @@ Each entry: the ambiguity, what was chosen, why. "OPEN" entries need the owner.
   timestamp queries) on every hardware adapter at 1080p/1440p for each mode, so
   the performance targets can be checked without a game.
 
+* **D-025 Switching Windows HDR from AnyHDR.** Uses the documented
+  `DisplayConfigSetDeviceInfo(DISPLAYCONFIG_DEVICE_INFO_SET_ADVANCED_COLOR_STATE)`
+  (same switch as Settings > Display > Use HDR; no admin rights). HDR support is
+  read with `DISPLAYCONFIG_DEVICE_INFO_GET_ADVANCED_COLOR_INFO` instead of guessing
+  from luminance. Only on user action: the **Turn on HDR** button, or the opt-in
+  (default off) "Turn Windows HDR on while enhancing" setting, which switches it
+  back off when the game stops or AnyHDR quits. AnyHDR only undoes what it
+  changed; the display it switched is saved in `config.json` so a crash is
+  cleaned up on the next launch. Fallback guidance: Win + Alt + B (Windows 11)
+  or the Settings path.
+
 ## Review pass (gaps, edge cases, security)
 
 Fixed:

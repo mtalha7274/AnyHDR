@@ -125,6 +125,10 @@ pub fn run() {
     app.ui.set_settings(&defaults, 1000.0, 200.0);
     app.ui.set_checked(ui::ID_ENABLED, true);
     app.ui.set_checked(ui::ID_STATS, app.config.show_stats);
+    app.ui
+        .set_checked(ui::ID_AUTO_HDR, app.config.hdr_while_enhancing);
+    // A previous run switched HDR on and didn't get to switch it back off.
+    app.restore_hdr();
     unsafe {
         SetTimer(Some(app.ui.hwnd), TIMER_UI, 500, None);
     }
@@ -152,7 +156,9 @@ pub fn run() {
     APP.with(|a| *a.borrow_mut() = Some(app));
     message_loop();
     APP.with(|a| {
-        if let Some(app) = a.borrow_mut().take() {
+        if let Some(mut app) = a.borrow_mut().take() {
+            app.session = None;
+            app.restore_hdr();
             let _ = app.store.save_config(&app.config);
         }
     });
@@ -306,7 +312,17 @@ impl App {
                 tracing::info!("session started for {} ({})", s.exe, s.title);
                 self.enabled = true;
                 self.ui.set_checked(ui::ID_ENABLED, true);
+                let device = s.display.device_name.clone();
                 self.session = Some(s);
+                if self
+                    .config
+                    .restore_hdr_on
+                    .as_deref()
+                    .is_some_and(|d| d != device)
+                {
+                    self.restore_hdr();
+                }
+                self.auto_hdr_on();
                 self.sync_ui_from_session();
                 self.message(format!(
                     "Running on {}{}.",
@@ -323,7 +339,73 @@ impl App {
 
     fn stop(&mut self, why: &str) {
         if self.session.take().is_some() {
+            self.restore_hdr();
             self.message(format!("Stopped: {why}"));
+        }
+    }
+
+    /// Display the HDR buttons act on: the game's monitor, else AnyHDR's own.
+    fn hdr_device(&self) -> String {
+        match &self.session {
+            Some(s) => s.display.device_name.clone(),
+            None => anyhdr_display::monitor_device_name(anyhdr_display::monitor_for_window(
+                self.ui.hwnd,
+            )),
+        }
+    }
+
+    /// "Turn on HDR" button.
+    fn turn_on_hdr(&mut self) {
+        let dev = self.hdr_device();
+        if anyhdr_display::hdr_state(&dev).is_some_and(|st| st.enabled) {
+            self.message("Windows HDR is already on for this monitor.");
+            return;
+        }
+        match anyhdr_display::set_hdr(&dev, true) {
+            Ok(()) => {
+                if let Some(s) = &mut self.session {
+                    let _ = s.refresh_display(true);
+                }
+                self.message("Windows HDR is on. AnyHDR switches to HDR mode in a moment.");
+            }
+            Err(e) => self.message(format!(
+                "Couldn't turn on HDR ({e}). Turn it on yourself: Settings > System > Display > Use HDR, \
+                 or press Win + Alt + B on Windows 11."
+            )),
+        }
+    }
+
+    /// "Turn Windows HDR on while enhancing": switch HDR on for the game's
+    /// monitor and remember to switch it back off.
+    fn auto_hdr_on(&mut self) {
+        if !self.config.hdr_while_enhancing {
+            return;
+        }
+        let Some(s) = &mut self.session else { return };
+        let d = &s.display;
+        if d.hdr_active || !d.hdr_capable_hint {
+            return;
+        }
+        let dev = d.device_name.clone();
+        match anyhdr_display::set_hdr(&dev, true) {
+            Ok(()) => {
+                let _ = s.refresh_display(true);
+                self.config.restore_hdr_on = Some(dev);
+                let _ = self.store.save_config(&self.config);
+                tracing::info!("Windows HDR switched on for the game");
+            }
+            Err(e) => self.message(format!("Couldn't turn on Windows HDR automatically: {e}")),
+        }
+    }
+
+    /// Switch HDR back off if AnyHDR switched it on.
+    fn restore_hdr(&mut self) {
+        if let Some(dev) = self.config.restore_hdr_on.take() {
+            match anyhdr_display::set_hdr(&dev, false) {
+                Ok(()) => tracing::info!("Windows HDR switched back off for {dev}"),
+                Err(e) => tracing::warn!("couldn't switch HDR back off for {dev}: {e}"),
+            }
+            let _ = self.store.save_config(&self.config);
         }
     }
 
@@ -492,7 +574,8 @@ impl App {
                 lines.push(format!("Mode: {mode}. GPU: {}", d.adapter_name));
                 if d.hdr_capable_hint && !d.hdr_active {
                     lines.push(
-                        "This monitor looks HDR-capable: turn on Windows HDR for real HDR output."
+                        "Your monitor supports HDR, but Windows HDR is off, so AnyHDR uses SDR Enhance. \
+                         Click Turn on HDR (or press Win + Alt + B on Windows 11)."
                             .into(),
                     );
                 }
@@ -551,6 +634,22 @@ impl App {
                 self.update_status();
             }
             ui::ID_STOP => self.stop("stopped by user"),
+            ui::ID_HDR_ON => self.turn_on_hdr(),
+            ui::ID_AUTO_HDR => {
+                self.config.hdr_while_enhancing = self.ui.checked(ui::ID_AUTO_HDR);
+                if self.config.hdr_while_enhancing {
+                    let _ = self.store.save_config(&self.config);
+                    self.auto_hdr_on();
+                    self.message(
+                        "AnyHDR will turn Windows HDR on while enhancing and back off afterwards.",
+                    );
+                } else {
+                    // Stop managing HDR; leave the current state as it is.
+                    self.config.restore_hdr_on = None;
+                    let _ = self.store.save_config(&self.config);
+                    self.message("AnyHDR won't switch Windows HDR on or off any more.");
+                }
+            }
             ui::ID_HDR_SETTINGS => unsafe {
                 ShellExecuteW(
                     None,

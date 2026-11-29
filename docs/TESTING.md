@@ -92,6 +92,15 @@ for the first steps).
 Connect the monitor to the motherboard output, enable the iGPU, run the game on it.
 Repeat 0, 2 (alignment, click-through), 4, 8. Note GPU ms.
 
+## 9b. Windows HDR switch (needs an HDR-capable monitor)
+
+- [ ] Windows HDR off, start a game: status says the monitor supports HDR and offers **Turn on HDR**.
+- [ ] Click **Turn on HDR**: Windows HDR switches on (screen flickers once); within ~2 s AnyHDR switches to HDR mode.
+- [ ] Turn HDR off again, tick **Turn Windows HDR on while enhancing**, start a game: HDR switches on;
+      **Stop** or close the game: HDR switches back off. Quit AnyHDR while enhancing: HDR switches back off.
+- [ ] HDR already on before starting: AnyHDR leaves it on when you stop (it only undoes what it changed).
+- [ ] On an SDR monitor (your iiyama): **Turn on HDR** explains that the display doesn't support HDR.
+
 ## 10. Forced HDR mode on the SDR monitor (sanity only)
 
 Mode = HDR on an SDR display → output is scRGB that Windows clips at SDR white;

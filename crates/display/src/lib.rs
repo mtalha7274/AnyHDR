@@ -81,8 +81,9 @@ pub fn find_output(hmon: HMONITOR) -> Result<Option<(IDXGIAdapter1, IDXGIOutput6
     }
 }
 
-/// `DISPLAYCONFIG_SDR_WHITE_LEVEL` for the display with GDI name `device_name`.
-pub fn sdr_white_nits(device_name: &str) -> Option<f32> {
+/// DisplayConfig target (adapter + target id) of the display with GDI name
+/// `device_name`, e.g. `\\.\DISPLAY1`.
+fn find_target(device_name: &str) -> Option<(LUID, u32)> {
     unsafe {
         let (mut np, mut nm) = (0u32, 0u32);
         if GetDisplayConfigBufferSizes(QDC_ONLY_ACTIVE_PATHS, &mut np, &mut nm) != ERROR_SUCCESS {
@@ -110,21 +111,90 @@ pub fn sdr_white_nits(device_name: &str) -> Option<f32> {
             if DisplayConfigGetDeviceInfo(&mut src.header) != 0 {
                 continue;
             }
-            if !wide_to_string(&src.viewGdiDeviceName).eq_ignore_ascii_case(device_name) {
-                continue;
+            if wide_to_string(&src.viewGdiDeviceName).eq_ignore_ascii_case(device_name) {
+                return Some((path.targetInfo.adapterId, path.targetInfo.id));
             }
-            let mut white = DISPLAYCONFIG_SDR_WHITE_LEVEL::default();
-            white.header.r#type = DISPLAYCONFIG_DEVICE_INFO_GET_SDR_WHITE_LEVEL;
-            white.header.size = std::mem::size_of::<DISPLAYCONFIG_SDR_WHITE_LEVEL>() as u32;
-            white.header.adapterId = path.targetInfo.adapterId;
-            white.header.id = path.targetInfo.id;
-            if DisplayConfigGetDeviceInfo(&mut white.header) != 0 {
-                return None;
-            }
-            return Some(white.SDRWhiteLevel as f32 / 1000.0 * 80.0);
         }
         None
     }
+}
+
+/// `DISPLAYCONFIG_SDR_WHITE_LEVEL` for the display with GDI name `device_name`.
+pub fn sdr_white_nits(device_name: &str) -> Option<f32> {
+    let (adapter, id) = find_target(device_name)?;
+    unsafe {
+        let mut white = DISPLAYCONFIG_SDR_WHITE_LEVEL::default();
+        white.header.r#type = DISPLAYCONFIG_DEVICE_INFO_GET_SDR_WHITE_LEVEL;
+        white.header.size = std::mem::size_of::<DISPLAYCONFIG_SDR_WHITE_LEVEL>() as u32;
+        white.header.adapterId = adapter;
+        white.header.id = id;
+        if DisplayConfigGetDeviceInfo(&mut white.header) != 0 {
+            return None;
+        }
+        Some(white.SDRWhiteLevel as f32 / 1000.0 * 80.0)
+    }
+}
+
+/// Windows "advanced colour" (HDR) state of a display.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub struct HdrState {
+    /// The display and driver support HDR (Windows shows the "Use HDR" switch).
+    pub supported: bool,
+    /// Windows HDR is currently on.
+    pub enabled: bool,
+    /// HDR is blocked by policy or the driver.
+    pub force_disabled: bool,
+}
+
+/// Query HDR support/state (`DISPLAYCONFIG_DEVICE_INFO_GET_ADVANCED_COLOR_INFO`).
+pub fn hdr_state(device_name: &str) -> Option<HdrState> {
+    let (adapter, id) = find_target(device_name)?;
+    unsafe {
+        let mut info = DISPLAYCONFIG_GET_ADVANCED_COLOR_INFO::default();
+        info.header.r#type = DISPLAYCONFIG_DEVICE_INFO_GET_ADVANCED_COLOR_INFO;
+        info.header.size = std::mem::size_of::<DISPLAYCONFIG_GET_ADVANCED_COLOR_INFO>() as u32;
+        info.header.adapterId = adapter;
+        info.header.id = id;
+        if DisplayConfigGetDeviceInfo(&mut info.header) != 0 {
+            return None;
+        }
+        // Bit 0 advancedColorSupported, bit 1 advancedColorEnabled,
+        // bit 2 wideColorEnforced, bit 3 advancedColorForceDisabled.
+        let v = info.Anonymous.value;
+        Some(HdrState {
+            supported: v & 1 != 0,
+            enabled: v & 2 != 0,
+            force_disabled: v & 8 != 0,
+        })
+    }
+}
+
+/// Turn Windows HDR on or off for one display, the same switch as
+/// Settings > Display > Use HDR (`DISPLAYCONFIG_DEVICE_INFO_SET_ADVANCED_COLOR_STATE`).
+/// No admin rights needed. Returns an error text for the UI on failure.
+pub fn set_hdr(device_name: &str, enable: bool) -> std::result::Result<(), String> {
+    let (adapter, id) =
+        find_target(device_name).ok_or_else(|| format!("display {device_name} not found"))?;
+    let st = hdr_state(device_name).unwrap_or_default();
+    if enable && !st.supported {
+        return Err("this display doesn't support HDR".into());
+    }
+    if enable && st.force_disabled {
+        return Err("HDR is blocked for this display by Windows or the graphics driver".into());
+    }
+    unsafe {
+        let mut set = DISPLAYCONFIG_SET_ADVANCED_COLOR_STATE::default();
+        set.header.r#type = DISPLAYCONFIG_DEVICE_INFO_SET_ADVANCED_COLOR_STATE;
+        set.header.size = std::mem::size_of::<DISPLAYCONFIG_SET_ADVANCED_COLOR_STATE>() as u32;
+        set.header.adapterId = adapter;
+        set.header.id = id;
+        set.Anonymous.value = enable as u32; // bit 0: enableAdvancedColor
+        let r = DisplayConfigSetDeviceInfo(&set.header);
+        if r != 0 {
+            return Err(format!("Windows refused the change (error {r})"));
+        }
+    }
+    Ok(())
 }
 
 /// Query everything about the monitor showing `hwnd`.
@@ -166,6 +236,10 @@ pub fn query_monitor(hmon: HMONITOR) -> DisplayInfo {
         },
         Ok(None) => tracing::warn!("no DXGI output found for monitor {device_name}"),
         Err(e) => tracing::warn!("DXGI enumeration failed: {e}"),
+    }
+    if let Some(st) = hdr_state(&device_name) {
+        info.hdr_capable_hint = st.supported && !st.force_disabled;
+        info.hdr_active = info.hdr_active || st.enabled;
     }
     if let Some(n) = sdr_white_nits(&device_name) {
         info.sdr_white_nits = n;

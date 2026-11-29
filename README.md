@@ -46,8 +46,11 @@ AnyHDR picks the right mode automatically.
 5. Like your settings? Click **Save game profile** in the AnyHDR window, and they'll be
    used automatically next time.
 
-**Have an HDR monitor?** Turn on *Windows Settings → Display → Use HDR*, and turn **off**
-*Auto HDR* for that game, so the picture isn't converted twice.
+**Have an HDR monitor?** Windows HDR needs to be on. If it's off, AnyHDR tells you and
+offers a **Turn on HDR** button (or press **Win + Alt + B** on Windows 11, or go to
+*Settings > System > Display > Use HDR*). Tick **"Turn Windows HDR on while enhancing"**
+if you'd like AnyHDR to switch HDR on for your game and back off afterwards.
+Also turn **off** Windows *Auto HDR* for that game, so the picture isn't converted twice.
 
 ## Keyboard shortcuts
 
