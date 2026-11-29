@@ -41,6 +41,11 @@ pub struct AppConfig {
     pub defaults: ConvertSettings,
     /// Hide the overlay when the game is not the foreground window.
     pub hide_when_unfocused: bool,
+    /// Turn Windows HDR on while a game is enhanced, and back off afterwards.
+    pub hdr_while_enhancing: bool,
+    /// Display whose HDR AnyHDR switched on and must switch off again (kept on
+    /// disk so a crash or forced quit is cleaned up on the next launch).
+    pub restore_hdr_on: Option<String>,
 }
 
 impl Default for AppConfig {
@@ -52,6 +57,8 @@ impl Default for AppConfig {
             screenshot_dir: None,
             defaults: ConvertSettings::default(),
             hide_when_unfocused: true,
+            hdr_while_enhancing: false,
+            restore_hdr_on: None,
         }
     }
 }

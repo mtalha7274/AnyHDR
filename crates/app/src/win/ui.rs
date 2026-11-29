@@ -31,6 +31,8 @@ pub const ID_STATS: u16 = 132;
 pub const ID_HEATMAP: u16 = 133;
 pub const ID_SPLIT: u16 = 134;
 pub const ID_ENABLED: u16 = 135;
+pub const ID_HDR_ON: u16 = 136;
+pub const ID_AUTO_HDR: u16 = 137;
 pub const ID_SAVE_PROFILE: u16 = 140;
 pub const ID_SAVE_DEFAULT: u16 = 141;
 pub const ID_RESET: u16 = 142;
@@ -143,7 +145,7 @@ impl Ui {
                 left: 0,
                 top: 0,
                 right: s(500),
-                bottom: s(760),
+                bottom: s(790),
             };
             let style = WS_OVERLAPPED | WS_CAPTION | WS_SYSMENU | WS_MINIMIZEBOX;
             let _ = AdjustWindowRectEx(&mut rc, style, false, WS_EX_TOPMOST);
@@ -307,11 +309,21 @@ impl Ui {
         y += s(86);
         self.add(
             w!("BUTTON"),
-            "Windows HD Color settings…",
+            "Turn on HDR",
             btn,
             x0,
             y,
-            s(230),
+            s(120),
+            s(24),
+            ID_HDR_ON,
+        );
+        self.add(
+            w!("BUTTON"),
+            "Windows HDR settings…",
+            btn,
+            x0 + s(126),
+            y,
+            s(190),
             s(24),
             ID_HDR_SETTINGS,
         );
@@ -319,11 +331,22 @@ impl Ui {
             w!("BUTTON"),
             "Enabled",
             chk,
-            x0 + s(250),
+            x0 + s(330),
             y,
             s(120),
             s(24),
             ID_ENABLED,
+        );
+        y += s(28);
+        self.add(
+            w!("BUTTON"),
+            "Turn Windows HDR on while enhancing (and back off afterwards)",
+            chk,
+            x0,
+            y,
+            s(476),
+            s(22),
+            ID_AUTO_HDR,
         );
         y += s(34);
         self.add(w!("STATIC"), "Mode:", st, x0, y + s(3), s(50), s(20), 0);
