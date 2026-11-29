@@ -30,13 +30,17 @@ struct StepPage<Content: View>: View {
     let subtitle: String
     @ViewBuilder var content: Content
 
+    // Standard macOS setup-screen layout: the whole group is centred in the
+    // window; when it's taller than the window (expanded help) it scrolls.
     var body: some View {
-        ScrollView {
-            page
-                .padding(.horizontal, 32)
-                .padding(.top, 36)
-                .padding(.bottom, 32)
-                .frame(maxWidth: .infinity)
+        GeometryReader { geo in
+            ScrollView {
+                page
+                    .padding(.horizontal, 32)
+                    .padding(.vertical, 32)
+                    .frame(maxWidth: .infinity)
+                    .frame(minHeight: geo.size.height)
+            }
         }
     }
 
