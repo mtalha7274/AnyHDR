@@ -1,4 +1,4 @@
-# AnyHDR beta — tester guide
+# AnyHDR beta: tester guide
 
 Thanks for testing! We especially need **AMD and Intel GPU owners with real HDR
 displays** (OLED, mini-LED, HDR600+). The developer only has an SDR monitor, so
@@ -8,7 +8,7 @@ your eyes are the HDR quality test.
 
 1. Download `AnyHDR-vX.Y.Z-win64.exe` (just the program) or `AnyHDR-vX.Y.Z-win64.zip` (program + guides) from the [release page](https://github.com/mtalha7274/AnyHDR/releases/latest)
    (no installer, nothing is written outside `%APPDATA%\AnyHDR`).
-2. Windows 10 version 2004 or newer (Windows 11 recommended — the yellow capture
+2. Windows 10 version 2004 or newer (Windows 11 recommended, the yellow capture
    border can only be hidden there).
 3. Turn on Windows HDR: *Settings → System → Display → Use HDR*.
 4. Turn **off** Windows Auto HDR (*Settings → System → Display → HDR → Auto HDR*)
@@ -36,7 +36,7 @@ and black-level behaviour, UI brightness, banding, and any crashes (attach the l
 
 * AnyHDR never injects into or modifies the game. It captures the window and
   draws an overlay. Even so, **don't use it with online games that have
-  anti-cheat** during the beta — compatibility is not guaranteed.
+  anti-cheat** during the beta, compatibility is not guaranteed.
 * Expect about one frame of extra latency.
 
 ## Where to post

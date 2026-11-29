@@ -18,7 +18,7 @@ pub struct DisplayInfo {
     /// GDI device name, e.g. `\\.\DISPLAY1`.
     pub device_name: String,
     pub hdr_active: bool,
-    /// The panel looks HDR-capable (≥ 10 bpc and MaxLuminance > 400) — advisory.
+    /// The panel looks HDR-capable (≥ 10 bpc and MaxLuminance > 400), advisory.
     pub hdr_capable_hint: bool,
     pub bits_per_color: u32,
     pub max_luminance: f32,

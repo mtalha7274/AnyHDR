@@ -99,5 +99,5 @@ func listWindows() async throws -> [SCWindow] {
 func windowLabel(_ w: SCWindow) -> String {
     let app = w.owningApplication?.applicationName ?? "?"
     let title = w.title ?? ""
-    return title.isEmpty ? app : "\(app) — \(title)"
+    return title.isEmpty ? app : "\(app): \(title)"
 }

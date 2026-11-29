@@ -16,7 +16,7 @@ struct RootView: View {
             }
         }
         .frame(width: 480)
-        .frame(minHeight: 560)
+        .frame(minHeight: 620)
     }
 }
 
@@ -31,12 +31,20 @@ struct StepPage<Content: View>: View {
     @ViewBuilder var content: Content
 
     var body: some View {
+        ScrollView {
+            page
+                .padding(.horizontal, 32)
+                .padding(.top, 36)
+                .padding(.bottom, 32)
+                .frame(maxWidth: .infinity)
+        }
+    }
+
+    private var page: some View {
         VStack(spacing: 18) {
             if let index {
                 StepDots(current: index, total: 3)
-                    .padding(.top, 8)
             }
-            Spacer(minLength: 8)
             Image(systemName: symbol)
                 .font(.system(size: 52, weight: .regular))
                 .foregroundStyle(.tint)
@@ -49,9 +57,7 @@ struct StepPage<Content: View>: View {
                 .multilineTextAlignment(.center)
                 .fixedSize(horizontal: false, vertical: true)
             content
-            Spacer(minLength: 8)
         }
-        .padding(28)
     }
 }
 
@@ -98,7 +104,7 @@ struct WelcomeView: View {
     @ObservedObject var model: AppModel
     var body: some View {
         StepPage(index: 0, symbol: "sparkles.tv", title: "Make your games pop",
-                 subtitle: "AnyHDR adds depth, punch and colour to any game on your Mac — native games and browser games.") {
+                 subtitle: "AnyHDR adds depth, punch and colour to any game on your Mac: native games and browser games.") {
             VStack(alignment: .leading, spacing: 10) {
                 Label("Works with any game window", systemImage: "gamecontroller")
                 Label("Doesn't modify the game", systemImage: "lock.shield")
@@ -132,35 +138,49 @@ struct PermissionView: View {
     @ObservedObject var model: AppModel
     @State private var showHelp = false
 
+    private var stuck: Bool { model.permission == .missing && model.permissionWaitSeconds > 5 }
+
     var body: some View {
         StepPage(index: 2, symbol: "rectangle.dashed.badge.record", title: "Allow screen recording",
                  subtitle: "AnyHDR needs to see your game's window to enhance it. Nothing is recorded or saved, and nothing leaves your Mac.") {
             VStack(alignment: .leading, spacing: 12) {
                 instruction(1, "Click **Open System Settings**.")
                 instruction(2, "Under **Screen & System Audio Recording**, turn on **AnyHDR**.")
-                instruction(3, "Come back here — AnyHDR notices automatically.")
+                instruction(3, "Come back here. AnyHDR notices it automatically.")
             }
             .padding(14)
+            .frame(maxWidth: .infinity, alignment: .leading)
             .background(RoundedRectangle(cornerRadius: 10).fill(Color.secondary.opacity(0.08)))
 
             status
 
-            HStack {
-                Button("Open System Settings") { SystemSetup.openPermissionSettings() }
-                    .buttonStyle(.borderedProminent)
-                    .controlSize(.large)
-                    .keyboardShortcut(.defaultAction)
-                if model.permission == .needsRelaunch || model.permissionWaitSeconds > 8 {
+            HStack(spacing: 10) {
+                if model.permission == .needsRelaunch {
+                    Button("Reopen AnyHDR") { SystemSetup.relaunch() }
+                        .buttonStyle(.borderedProminent)
+                        .controlSize(.large)
+                        .keyboardShortcut(.defaultAction)
+                    Button("Open System Settings") { SystemSetup.openPermissionSettings() }
+                        .controlSize(.large)
+                } else {
+                    Button("Open System Settings") { SystemSetup.openPermissionSettings() }
+                        .buttonStyle(.borderedProminent)
+                        .controlSize(.large)
+                        .keyboardShortcut(.defaultAction)
                     Button("Reopen AnyHDR") { SystemSetup.relaunch() }
                         .controlSize(.large)
                 }
             }
 
-            DisclosureGroup("It's not working", isExpanded: $showHelp) {
+            if stuck {
+                fixCard
+            }
+
+            DisclosureGroup("More help", isExpanded: $showHelp) {
                 VStack(alignment: .leading, spacing: 8) {
-                    Text("• **AnyHDR isn't in the list?** Click **+** under the list, choose AnyHDR in Applications, then turn it on.")
-                    Text("• **It's on, but this screen still waits?** Click **Reopen AnyHDR**. If that doesn't help, select AnyHDR in the list, click **–** to remove it, then add it again with **+**.")
-                    Text("• **Still stuck?** Paste this in Terminal, then reopen AnyHDR:")
+                    Text("• **AnyHDR isn't in the list?** Click the **+** button under the list, choose AnyHDR in Applications, then turn it on.")
+                    Text("• **Turned on, but still waiting?** Click **Fix it automatically** above. It clears the old permission so you can turn AnyHDR on again.")
+                    Text("• **Prefer Terminal?** Run this, then turn AnyHDR on again and reopen it:")
                     HStack {
                         Text(SystemSetup.resetCommand)
                             .font(.system(.caption, design: .monospaced))
@@ -174,13 +194,32 @@ struct PermissionView: View {
                     }
                     .padding(8)
                     .background(RoundedRectangle(cornerRadius: 6).fill(Color.secondary.opacity(0.1)))
-                    Text("• macOS may ask once a month whether AnyHDR may keep recording — choose **Allow**.")
+                    Text("• macOS may ask about once a month whether AnyHDR can keep access. Choose **Allow**.")
                 }
                 .font(.callout)
+                .frame(maxWidth: .infinity, alignment: .leading)
                 .padding(.top, 6)
             }
             .font(.callout)
         }
+    }
+
+    private var fixCard: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            Label("Already turned on, but still waiting?", systemImage: "exclamationmark.triangle.fill")
+                .font(.headline)
+                .foregroundStyle(.orange)
+            Text(model.didAutoFix
+                 ? "Done. Now turn **AnyHDR** on again in System Settings. If macOS asks to quit and reopen, choose **Quit & Reopen**."
+                 : "macOS is probably remembering an older copy of AnyHDR. One click clears it, then you turn AnyHDR on again.")
+                .font(.callout)
+                .fixedSize(horizontal: false, vertical: true)
+            Button(model.didAutoFix ? "Fix again" : "Fix it automatically") { model.fixPermission() }
+                .controlSize(.large)
+        }
+        .padding(14)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(RoundedRectangle(cornerRadius: 10).fill(Color.orange.opacity(0.12)))
     }
 
     private func instruction(_ n: Int, _ text: LocalizedStringKey) -> some View {
@@ -198,12 +237,12 @@ struct PermissionView: View {
         case .granted:
             Label("Permission granted", systemImage: "checkmark.circle.fill").foregroundStyle(.green)
         case .needsRelaunch:
-            Label("Almost there — click Reopen AnyHDR to finish", systemImage: "arrow.clockwise.circle.fill")
+            Label("Almost there. Click Reopen AnyHDR to finish.", systemImage: "arrow.clockwise.circle.fill")
                 .foregroundStyle(.orange)
         case .missing:
             HStack(spacing: 8) {
                 ProgressView().controlSize(.small)
-                Text("Waiting for permission…").foregroundStyle(.secondary)
+                Text("Waiting for permission...").foregroundStyle(.secondary)
             }
         }
     }
@@ -309,7 +348,7 @@ struct MainView: View {
                     .controlSize(.large)
             }
             HStack {
-                Text(model.enabled ? "Enhancing — click your game to play." : "Paused — the game shows unchanged.")
+                Text(model.enabled ? "Enhancing. Click your game to play." : "Paused. The game shows unchanged.")
                     .font(.callout)
                     .foregroundStyle(.secondary)
                 Spacer()
@@ -362,7 +401,7 @@ struct MainView: View {
                         KeyCap(text: "⌃⌥D")
                     }
                 }
-                Text("Shows how bright each part would be on an HDR screen: blue dark · green normal · yellow–red highlights.")
+                Text("Shows how bright each part would be on an HDR screen: blue is dark, green is normal, yellow to red are highlights.")
                     .font(.caption)
                     .foregroundStyle(.secondary)
                 LabeledSlider(title: "Peak brightness", value: $model.settings.peak, range: 400...2000,

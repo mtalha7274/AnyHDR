@@ -475,7 +475,7 @@ impl App {
         match &self.session {
             Some(s) => {
                 let d = &s.display;
-                lines.push(format!("Game: {} — {}", s.exe, s.title));
+                lines.push(format!("Game: {}: {}", s.exe, s.title));
                 lines.push(format!(
                     "Display {}: Windows HDR {}, peak {:.0} nits (full-frame {:.0}), SDR white {:.0} nits{}",
                     d.device_name,
@@ -515,12 +515,12 @@ impl App {
                     ),
                 );
                 self.tray
-                    .set_tooltip(&format!("AnyHDR — {} ({})", s.exe, s.mode_label()));
+                    .set_tooltip(&format!("AnyHDR: {} ({})", s.exe, s.mode_label()));
             }
             None => {
                 lines.push("Not running. Pick a window and press Start, or press the toggle hotkey in a game.".into());
                 self.ui.set_text(ui::ID_STATS_TEXT, "");
-                self.tray.set_tooltip("AnyHDR — idle");
+                self.tray.set_tooltip("AnyHDR: idle");
             }
         }
         if let Some(d) = self.pick_deadline {

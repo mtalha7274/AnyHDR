@@ -21,7 +21,7 @@ final class StatusMenu: NSObject, NSMenuDelegate {
         menu.removeAllItems()
         let status: String
         if let r = model.running {
-            status = model.enabled ? "Enhancing \(r.appName)" : "Paused — \(r.appName)"
+            status = model.enabled ? "Enhancing \(r.appName)" : "Paused: \(r.appName)"
         } else {
             status = "Not running"
         }

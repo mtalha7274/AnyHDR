@@ -9,6 +9,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     private var statusMenu: StatusMenu?
 
     func applicationDidFinishLaunching(_ notification: Notification) {
+        guard ensureSingleInstance() else { return }
         buildMenu()
         do {
             controller = try Controller()
@@ -24,14 +25,16 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         let model = AppModel(controller: controller)
         self.model = model
 
-        let win = NSWindow(contentRect: NSRect(x: 0, y: 0, width: 480, height: 640),
-                           styleMask: [.titled, .closable, .miniaturizable, .fullSizeContentView],
+        let win = NSWindow(contentRect: NSRect(x: 0, y: 0, width: 480, height: 700),
+                           styleMask: [.titled, .closable, .miniaturizable, .resizable, .fullSizeContentView],
                            backing: .buffered, defer: false)
         win.title = "AnyHDR"
         win.titlebarAppearsTransparent = true
         win.isReleasedWhenClosed = false
         win.level = .floating // stays above the overlay while you tune
         win.contentView = NSHostingView(rootView: RootView(model: model))
+        win.contentMinSize = NSSize(width: 480, height: 620)
+        win.contentMaxSize = NSSize(width: 480, height: 4000)
         win.center()
         win.makeKeyAndOrderFront(nil)
         window = win
@@ -56,6 +59,27 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             }
         }
         model.launch()
+    }
+
+    /// Only one AnyHDR may run. A relaunched instance waits for the old one
+    /// to quit; any other second launch hands over to the running one.
+    private func ensureSingleInstance() -> Bool {
+        let me = NSRunningApplication.current
+        func others() -> [NSRunningApplication] {
+            NSRunningApplication.runningApplications(withBundleIdentifier: SystemSetup.bundleID)
+                .filter { $0.processIdentifier != me.processIdentifier && !$0.isTerminated }
+        }
+        if others().isEmpty { return true }
+        if CommandLine.arguments.contains(SystemSetup.relaunchFlag) {
+            for _ in 0..<50 where !others().isEmpty {
+                RunLoop.current.run(until: Date().addingTimeInterval(0.1))
+            }
+            others().forEach { $0.terminate() }
+            return true
+        }
+        others().first?.activate(options: [.activateAllWindows])
+        NSApp.terminate(nil)
+        return false
     }
 
     private func showWindow() {

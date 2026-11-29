@@ -1,7 +1,7 @@
 # Owner test procedure (SDR monitor, RX 6600 then UHD 630)
 
 Everything here works on the iiyama XU2292HS (SDR). HDR *quality* cannot be
-judged on it — that's for beta testers — but the heatmap shows the HDR nits.
+judged on it, that's for beta testers, but the heatmap shows the HDR nits.
 
 Get the build: GitHub → Actions → latest green "CI" run on the branch →
 artefact **AnyHDR-win64** → unzip. Log file: `%APPDATA%\AnyHDR\logs\anyhdr.log`
@@ -15,7 +15,7 @@ for the first steps).
 1. `AnyHDR.exe --bench` from a terminal (or a shortcut with that argument).
 2. A dialog lists ms/frame for each GPU × {1080p, 1440p} × {HDR Game, HDR Broadcast, SDR Enhance}.
 3. Record the numbers. **Pass:** RX 6600 1440p HDR ≤ 0.5 ms; UHD 630 1080p ≤ 1.5 ms.
-   If the iGPU isn't listed, it is disabled in the BIOS or has no driver —
+   If the iGPU isn't listed, it is disabled in the BIOS or has no driver -
    enable "iGPU multi-monitor" in the BIOS and install the Intel driver.
 
 ## 1. Window picking
@@ -38,7 +38,7 @@ for the first steps).
 - [ ] Move the window to a second monitor (if available) → overlay follows; status shows the new display.
 - [ ] Take a Win+Shift+S screenshot: the **game** appears, not a black/mirrored overlay
       (WDA_EXCLUDEFROMCAPTURE). Note your Windows build (`winver`).
-- [ ] Yellow capture border: hidden on Windows 11; on Windows 10 it is expected — record what you see.
+- [ ] Yellow capture border: hidden on Windows 11; on Windows 10 it is expected, record what you see.
 
 ## 3. Does the game keep rendering under a full cover? (brief §4.4)
 

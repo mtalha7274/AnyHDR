@@ -131,6 +131,17 @@ final class AppModel: ObservableObject {
         }
     }
 
+    @Published var didAutoFix = false
+
+    /// "Fix it automatically": forget the stale grant, ask again, show Settings.
+    func fixPermission() {
+        SystemSetup.resetPermission()
+        didAutoFix = true
+        permissionWaitSeconds = 0
+        SystemSetup.requestPermission()
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.8) { SystemSetup.openPermissionSettings() }
+    }
+
     func beginPermissionStep() {
         SystemSetup.requestPermission()
         permissionWaitSeconds = 0

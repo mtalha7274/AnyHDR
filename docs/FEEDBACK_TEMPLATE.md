@@ -45,7 +45,7 @@ Copy this into your report (GitHub issue, Reddit DM or e-mail). Delete what does
 
 ## Attachments
 - EXR + PNG screenshots (`Ctrl+Alt+P`), ideally with A/B split on (`Ctrl+Alt+S`)
-- Phone photo of the screen with A/B split (camera exposure locked) — optional
+- Phone photo of the screen with A/B split (camera exposure locked), optional
 - `%APPDATA%\AnyHDR\logs\anyhdr.log`
 
 ## Issues

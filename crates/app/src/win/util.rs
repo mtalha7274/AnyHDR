@@ -42,3 +42,15 @@ pub fn qpc_100ns() -> i64 {
     }
     ((c as i128) * 10_000_000 / f as i128) as i64
 }
+
+/// The app icon embedded as resource 1 (see crates/app/anyhdr.rc), or the
+/// generic application icon if it is missing.
+pub fn app_icon() -> HICON {
+    unsafe {
+        let hinst =
+            windows::Win32::System::LibraryLoader::GetModuleHandleW(None).unwrap_or_default();
+        LoadIconW(Some(hinst.into()), PCWSTR(1 as *const u16))
+            .or_else(|_| LoadIconW(None, IDI_APPLICATION))
+            .unwrap_or_default()
+    }
+}

@@ -1,4 +1,4 @@
-# AnyHDR — technical reference
+# AnyHDR: technical reference
 
 Real-time SDR → HDR for games on **any DirectX 11 GPU** (AMD, Intel, NVIDIA) on
 Windows 10 2004+ / Windows 11. AnyHDR captures the game window with
@@ -14,9 +14,9 @@ and shows it in a click-through overlay on top of the game.
 * **HDR** (display is HDR and Windows HDR is on): inverse tone mapping to an
   scRGB FP16 overlay. Mid-tones stay at your paper-white level; only highlights
   expand towards your display's peak.
-  * *Game* curve (default) — AnyHDR's own highlight expansion.
-  * *Broadcast* curve — ITU-R BT.2446 Method A (inverse), blended by highlight strength.
-* **SDR Enhance** (SDR display): an "HDR-like" look in 8-bit — gentle local
+  * *Game* curve (default), AnyHDR's own highlight expansion.
+  * *Broadcast* curve, ITU-R BT.2446 Method A (inverse), blended by highlight strength.
+* **SDR Enhance** (SDR display): an "HDR-like" look in 8-bit, gentle local
   contrast, highlight/shadow shaping and saturation. **This is not HDR.**
 
 Auto mode picks HDR when Windows HDR is on for the game's monitor, otherwise SDR Enhance.
@@ -60,21 +60,21 @@ AnyHDR after editing.
 
 ## Debug tools
 
-* **Nits heatmap** — false colour of how bright each pixel *would be in HDR mode*
+* **Nits heatmap**, false colour of how bright each pixel *would be in HDR mode*
   (works on SDR monitors too): black < 0.5 · purple 1 · blue 10 · cyan 50 · green 100 ·
   yellow-green 200 · yellow 400 · orange 700 · red 1000 · magenta 2000 · white ≥ 4000 nits.
-* **A/B split** — left half untouched, right half converted.
-* **Stats readout** — top-left of the overlay: mode, peak/paper white, GPU time of
+* **A/B split**, left half untouched, right half converted.
+* **Stats readout**, top-left of the overlay: mode, peak/paper white, GPU time of
   the conversion, capture→present latency, fps, dropped frames.
-* **Screenshots** — `Pictures\AnyHDR\<game>_<UTC time>.exr` (linear float; HDR mode:
+* **Screenshots**, `Pictures\AnyHDR\<game>_<UTC time>.exr` (linear float; HDR mode:
   scRGB, 1.0 = 80 nits; SDR mode: 1.0 = display white) plus a tone-mapped `.png`.
   Screenshots show what you see, including split/heatmap if they are on.
-* **`AnyHDR.exe --bench`** — measures the conversion cost on every GPU in the PC at
+* **`AnyHDR.exe --bench`**, measures the conversion cost on every GPU in the PC at
   1080p and 1440p and writes `%APPDATA%\AnyHDR\bench.txt`.
 
 ## Files
 
-`%APPDATA%\AnyHDR\` — `config.json`, `profiles\<game.exe>.json`, `logs\anyhdr.log`, `bench.txt`.
+`%APPDATA%\AnyHDR\`, `config.json`, `profiles\<game.exe>.json`, `logs\anyhdr.log`, `bench.txt`.
 
 ## Known limitations
 
@@ -90,7 +90,7 @@ AnyHDR after editing.
   cursor may be captured (AnyHDR warns and continues).
 * While the settings window is being dragged, the overlay stops updating (Win32 modal loop).
 * SDR Enhance on an HDR-mode desktop uses gamma-2.2 encoding which Windows decodes
-  as sRGB — use HDR mode on HDR displays.
+  as sRGB, use HDR mode on HDR displays.
 * Multi-GPU laptops: AnyHDR renders on the GPU driving the game's monitor; if the
   game renders on the other GPU, Windows copies frames across (extra cost).
 * No HDR10 (PQ) output yet (v1 uses scRGB FP16, which Windows composes correctly).

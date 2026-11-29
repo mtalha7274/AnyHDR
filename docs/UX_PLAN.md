@@ -1,4 +1,4 @@
-# AnyHDR — UI, UX and user-journey plan
+# AnyHDR: UI, UX and user-journey plan
 
 Goal: a gamer who has never heard of HDR gets from "downloaded" to "my game
 looks better" in under a minute, can't get stuck on a setup step, and never has
@@ -9,7 +9,7 @@ to understand nits, gamma or tone curves unless they want to.
 1. **One screen, one job, one primary button.** Every screen has exactly one
    prominent action; everything else is secondary.
 2. **Gated setup.** Required steps (move to Applications, screen-recording
-   permission) block progress until they are actually done — verified by the
+   permission) block progress until they are actually done, verified by the
    app, not assumed. The app detects completion automatically; the user never
    has to guess whether it worked.
 3. **Progressive disclosure.** Default view = choose game, on/off, a 3-way look
@@ -23,7 +23,7 @@ to understand nits, gamma or tone curves unless they want to.
 7. **Recoverable.** Reset to defaults everywhere; troubleshooting next to the
    step that can fail.
 
-## User journey — Mac
+## User journey: Mac
 
 ```
 First launch
@@ -51,7 +51,7 @@ Every launch: permission re-checked → back to the permission step if lost.
 Menu bar: Enhance on/off · Compare · Brightness map · Screenshot · Open · Quit
 ```
 
-## User journey — Windows (phase 2, same design)
+## User journey: Windows (phase 2, same design)
 
 The Windows settings window is plain Win32 and looks dated. Plan:
 
@@ -72,7 +72,7 @@ design is validated once and then applied to Windows.
 
 * Say "Enhance", "Look", "Intensity", "Compare". Never "ITM", "scRGB",
   "tone mapping" in the default view.
-* SDR displays: "SDR Enhance" — never call it HDR.
+* SDR displays: "SDR Enhance", never call it HDR.
 * Errors: one sentence of cause + the button that fixes it.
 
 ## Done when (acceptance)
