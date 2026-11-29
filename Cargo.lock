@@ -10,7 +10,7 @@ checksum = "320119579fcad9c21884f5c4861d16174d0e06250625266f50fe6898340abefa"
 
 [[package]]
 name = "anyhdr"
-version = "0.2.1"
+version = "0.3.0"
 dependencies = [
  "anyhdr-capture",
  "anyhdr-color",
@@ -30,7 +30,7 @@ dependencies = [
 
 [[package]]
 name = "anyhdr-capture"
-version = "0.2.1"
+version = "0.3.0"
 dependencies = [
  "tracing",
  "windows",
@@ -39,11 +39,11 @@ dependencies = [
 
 [[package]]
 name = "anyhdr-color"
-version = "0.2.1"
+version = "0.3.0"
 
 [[package]]
 name = "anyhdr-display"
-version = "0.2.1"
+version = "0.3.0"
 dependencies = [
  "tracing",
  "windows",
@@ -52,7 +52,7 @@ dependencies = [
 
 [[package]]
 name = "anyhdr-linux"
-version = "0.2.1"
+version = "0.3.0"
 dependencies = [
  "anyhdr-color",
  "anyhdr-vk",
@@ -62,7 +62,7 @@ dependencies = [
 
 [[package]]
 name = "anyhdr-render"
-version = "0.2.1"
+version = "0.3.0"
 dependencies = [
  "anyhdr-color",
  "exr",
@@ -74,7 +74,7 @@ dependencies = [
 
 [[package]]
 name = "anyhdr-vk"
-version = "0.2.1"
+version = "0.3.0"
 dependencies = [
  "anyhdr-color",
  "ash",
